@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
 import HeroTypingText from './HeroTypingText';
 import HeroBookingBar from './HeroBookingBar';
 
@@ -67,26 +66,17 @@ export default function Hero() {
     <section id="home" ref={section} className="relative h-svh bg-[#173b29]/50 motion-safe:h-[250svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div ref={media} className="absolute inset-0 z-10 bg-night will-change-[clip-path]">
-          <Image
-            src="/images/hero-hotel.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
           <video
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
-            poster="/images/hero-hotel.webp"
             aria-hidden="true"
             className="absolute inset-0 h-full w-full object-cover object-center"
           >
             <source
-              src="https://res.cloudinary.com/vy0ccmly/video/upload/v1797918839/Untitled_design_1_ormdd3.mp4"
+              src="https://res.cloudinary.com/vy0ccmly/video/upload/v1797936820/utt_h_khd8kz.mp4"
               type="video/mp4"
             />
           </video>

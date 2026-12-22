@@ -74,6 +74,7 @@ export default function FloatingContactLinks() {
     clearTimers();
 
     if (isClosingSequence) {
+      setIsOpen(false);
       setIsClosingSequence(false);
       setDustByIndex({});
       setClosingIndices([]);
@@ -161,6 +162,7 @@ export default function FloatingContactLinks() {
                 aria-label={label}
                 title={label}
                 href={href}
+                onClick={handleToggle}
                 tabIndex={isOpen && !isClosingSequence ? 0 : -1}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noreferrer' : undefined}

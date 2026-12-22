@@ -34,14 +34,14 @@ const services = [
   {
     title: 'Wedding Celebrations',
     fullName: 'Destination Weddings & Event Celebrations',
-    image: '/gallery/10.webp',
-    alt: 'Flower-decorated venue prepared for a wedding celebration',
+    image: '/images/weddings.webp',
+    alt: 'Wedding celebration venue at The Uttrayan',
   },
   {
     title: 'Indoor Games',
     fullName: 'Indoor Games & Recreational Activities',
-    image: '/images/lounge.jpg',
-    alt: 'Indoor games lounge with a pool table and seating',
+    image: '/images/sports.webp',
+    alt: 'Pool table in the indoor games lounge at The Uttrayan',
   },
 ];
 

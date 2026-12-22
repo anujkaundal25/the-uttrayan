@@ -1,68 +1,66 @@
 'use client';
 import Image from 'next/image';
-import { ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import Contours from './Contours';
-import SocialIcons from './SocialIcons';
-import { links, contact, mail } from '@/lib/data';
+import { links, contact, mail, social } from '@/lib/data';
 
 export default function Footer() {
-  const join = (e) => { e.preventDefault(); window.location.href = mail('Newsletter sign-up', `Please add ${new FormData(e.target).get('email')}`); };
   const tel = `tel:${contact.tel}`;
   return (
-    <footer className="relative overflow-hidden rounded-t-[2.5rem] bg-night text-white">
-      <Contours className="-left-10 top-0 h-80 w-[140%] text-gold/10" lines={8} />
+    <footer className="relative overflow-hidden bg-[#08251a] text-white">
+      <Contours className="-right-20 top-0 h-72 w-2/3 text-gold/10" lines={8} />
 
-      <div className="wrap relative">
-        {/* Top band */}
-        <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 py-16 md:flex-row md:items-end">
-          <div className="flex items-center gap-6">
-            <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} className="h-auto w-24 md:w-28" />
-            <p className="max-w-md font-display text-3xl leading-tight md:text-5xl">Where luxury meets <em className="text-gold">tranquility</em></p>
+      <div className="wrap relative pt-16 md:pt-20">
+        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-[1.25fr_0.8fr_0.8fr] md:gap-10">
+          <div>
+            <div className="mb-5 flex items-center gap-4">
+              <Image src="/images/logo.png" alt="" width={72} height={72} className="h-14 w-14 object-contain" />
+              <h2 className="font-display text-2xl md:text-3xl">The Uttrayan</h2>
+            </div>
+            <p className="max-w-md leading-7 text-white/65">
+              Luxury, comfort and genuine hospitality in the peaceful hills of Chakrata.
+              A warm mountain retreat, made for slow days and memorable stays.
+            </p>
           </div>
-          <a href="#home" className="group flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/70 hover:text-gold">
-            Back to top
-            <span className="grid size-12 place-items-center rounded-full border border-white/25 transition group-hover:-translate-y-1 group-hover:border-gold">
-              <ArrowUp className="size-5" aria-hidden />
-            </span>
-          </a>
-        </div>
 
-        {/* Columns */}
-        <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
-          <nav aria-label="Footer">
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Explore</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {links.map(([n, id]) => <li key={id}><a href={`#${id}`} className="text-white/80 transition hover:text-gold">{n}</a></li>)}
+          <nav aria-label="Footer navigation">
+            <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Explore</h3>
+            <ul className="space-y-3">
+              {links.filter(([, id]) => ['about', 'rooms', 'gallery', 'contact'].includes(id)).map(([name, id]) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="text-white/75 transition hover:text-gold">{name}</a>
+                </li>
+              ))}
             </ul>
           </nav>
 
           <div>
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Visit</h3>
-            <address className="not-italic leading-8 text-white/80">
+            <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Contact</h3>
+            <address className="not-italic leading-7 text-white/75">
               {contact.address}<br />
-              <a href={tel} className="hover:text-gold">{contact.phone}</a><br />
-              <a href={mail('Enquiry')} className="break-all hover:text-gold">{contact.email}</a>
+              <a href={tel} className="mt-3 block hover:text-gold">{contact.phone}</a>
+              <a href={mail('Enquiry')} className="block break-all hover:text-gold">{contact.email}</a>
             </address>
-            <SocialIcons className="mt-6" />
           </div>
+        </div>
 
-          <form onSubmit={join}>
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Newsletter</h3>
-            <p className="mb-5 text-white/70">Seasonal offers and news from the hills, now and then.</p>
-            <label className="flex items-center rounded-full border border-white/25 p-1.5 pl-6 transition focus-within:border-gold">
-              <span className="sr-only">Email address</span>
-              <input type="email" name="email" required placeholder="Your email address" className="min-w-0 flex-1 bg-transparent py-2 placeholder:text-white/40 focus:outline-none" />
-              <button aria-label="Subscribe" className="grid size-11 shrink-0 place-items-center rounded-full bg-gold text-night transition hover:bg-white">
-                <ArrowRight className="size-5" aria-hidden />
-              </button>
-            </label>
-          </form>
+        <div className="pointer-events-none relative h-24 overflow-hidden md:h-36 lg:h-40" aria-hidden>
+          <p className="absolute inset-0 flex items-center justify-center whitespace-nowrap font-heading text-[clamp(2rem,9vw,8rem)] leading-none tracking-[0.04em] text-white/[0.1]">
+            THE UTTRAYAN
+          </p>
+        </div>
+
+        <div className="grid items-center gap-4 border-t border-white/10 py-6 text-center text-xs uppercase tracking-[0.18em] text-white/50 sm:grid-cols-3">
+          <p className="sm:text-left">© {new Date().getFullYear()} The Uttrayan</p>
+          <a href={social.instagram} target="_blank" rel="noreferrer" className="transition hover:text-gold">Instagram</a>
+          <a href="#home" className="group flex items-center justify-center gap-3 transition hover:text-gold sm:justify-end">
+            All rights reserved
+            <span className="grid size-9 place-items-center rounded-full border border-white/20 transition group-hover:-translate-y-1 group-hover:border-gold">
+              <ArrowUp className="size-4" aria-hidden />
+            </span>
+          </a>
         </div>
       </div>
-
-      <p className="relative border-t border-white/10 py-6 text-center text-xs uppercase tracking-[0.25em] text-white/50">
-        © {new Date().getFullYear()} The Uttrayan. All rights reserved.
-      </p>
     </footer>
   );
 }

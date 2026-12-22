@@ -35,7 +35,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
+      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/60 to-transparent backdrop-blur-md'}`}>
         <div className={`wrap grid w-full grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-4'}`}>
           <button ref={menuBtnRef} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
             className={`inline-flex w-fit items-center gap-3 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition duration-500 ${
@@ -49,7 +49,7 @@ export default function Header() {
 
           <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
             <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} priority
-              className="h-auto w-20 object-contain transition-all duration-500 md:w-28" />
+              className="h-auto w-24 object-contain transition-all duration-500 md:w-36" />
           </a>
 
           <a href="#contact"
@@ -105,7 +105,7 @@ export default function Header() {
         </div>
 
         <div className="relative hidden overflow-hidden bg-pine md:block">
-          <Image src="/images/hero-banner.jpg" alt="The Uttrayan hotel" fill sizes="100vw" priority={open} className="object-cover" />
+          <Image src="/images/hero-hotel.webp" alt="The Uttrayan hotel" fill sizes="100vw" priority={open} className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-pine/20 via-transparent to-night/30" />
         </div>
       </aside>

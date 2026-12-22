@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
 import { Eyebrow } from '@/components/ui/SectionHeading';
@@ -14,7 +13,21 @@ export default function ContactCTA() {
   return (
     <section id="contact" className="px-4 py-20 md:py-28">
       <Reveal className="relative mx-auto max-w-[86rem] overflow-hidden rounded-[2.5rem] text-white">
-        <Image src="/images/terrace.jpg" alt="" fill sizes="100vw" className="object-cover" />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          poster="/images/terrace.jpg"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        >
+          <source
+            src="https://res.cloudinary.com/vy0ccmly/video/upload/v1797937141/Untitled_design_ua0mcb.mp4"
+            type="video/mp4"
+          />
+        </video>
         <div className="absolute inset-0 bg-linear-to-r from-night/95 via-night/80 to-night/40" />
 
         <div className="wrap relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr]">
