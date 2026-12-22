@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@theme { --color-pine:#123d2a; --color-night:#0b2a1d; --color-gold:#fdcb45; --color-gold-dark:#8a6a12; --color-mist:#f3f5f1; --font-display:"Cormorant Garamond",Georgia,serif; --font-body:"Josefin Sans",sans-serif; }
+@theme { --color-pine:#123d2a; --color-night:#0b2a1d; --color-gold:#fdcb45; --color-gold-dark:#8a6a12; --color-mist:#f3f5f1; --font-heading:"Marcellus",sans-serif; --font-display:"Cormorant Garamond",Georgia,serif; --font-body:"Josefin Sans",sans-serif; }
 html{scroll-padding-top:80px} /* smooth scrolling is handled by Lenis (components/ui/SmoothScroll.js) */
 button:not(:disabled),[role=button]{cursor:pointer}
 body{font-family:var(--font-body);background:var(--color-mist);color:#24322b;overflow-x:hidden}
-@layer base{h1,h2,h3{font-family:var(--font-display);line-height:1.1}}
+@layer base{h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);line-height:1.1}}
 @layer components{
  .wrap{@apply mx-auto max-w-7xl px-5} /* one container for the whole site: header, sections and footer line up */
  .sec{@apply py-20 md:py-28}

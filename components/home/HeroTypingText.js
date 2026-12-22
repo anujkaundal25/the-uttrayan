@@ -5,20 +5,28 @@ import { useEffect, useState } from 'react';
 const welcome = 'Welcome to The Uttrayan';
 const tagline = 'Luxury Meets Tranquility';
 const fullText = `${welcome}\n${tagline}`;
+const DISPLAY_DURATION = 1800;
 
 export default function HeroTypingText() {
   const [visibleCharacters, setVisibleCharacters] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
+    let timer;
+    let hideTimer;
+    let observer;
+    const hideText = () => {
+      hideTimer = window.setTimeout(() => setIsVisible(false), DISPLAY_DURATION);
+    };
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisibleCharacters(fullText.length);
       setIsTyping(false);
-      return;
+      hideText();
+      return () => window.clearTimeout(hideTimer);
     }
 
-    let timer;
-    let observer;
     const startTyping = () => {
       observer?.disconnect();
       let visible = 0;
@@ -28,6 +36,7 @@ export default function HeroTypingText() {
         if (visible >= fullText.length) {
           window.clearInterval(timer);
           setIsTyping(false);
+          hideText();
         }
       }, 75);
     };
@@ -44,6 +53,7 @@ export default function HeroTypingText() {
     return () => {
       observer?.disconnect();
       window.clearInterval(timer);
+      window.clearTimeout(hideTimer);
     };
   }, []);
 
@@ -53,7 +63,7 @@ export default function HeroTypingText() {
   return (
     <h1
       aria-label={`${welcome}. ${tagline}`}
-      className="max-w-5xl text-4xl font-semibold leading-tight sm:text-6xl md:text-7xl lg:text-8xl"
+      className={`max-w-5xl text-4xl font-semibold leading-tight transition-opacity duration-700 sm:text-6xl md:text-7xl lg:text-8xl ${isVisible ? 'opacity-100' : 'opacity-0'}`}
     >
       <span aria-hidden="true" className="block min-h-[1.2em] text-lg font-normal tracking-[0.16em] sm:text-2xl md:text-3xl lg:text-5xl">
         {typedWelcome}

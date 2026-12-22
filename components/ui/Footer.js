@@ -30,14 +30,14 @@ export default function Footer() {
         {/* Columns */}
         <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
           <nav aria-label="Footer">
-            <h3 className="mb-5 font-body text-xs font-semibold uppercase tracking-[0.3em] text-gold">Explore</h3>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Explore</h3>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
               {links.map(([n, id]) => <li key={id}><a href={`#${id}`} className="text-white/80 transition hover:text-gold">{n}</a></li>)}
             </ul>
           </nav>
 
           <div>
-            <h3 className="mb-5 font-body text-xs font-semibold uppercase tracking-[0.3em] text-gold">Visit</h3>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Visit</h3>
             <address className="not-italic leading-8 text-white/80">
               {contact.address}<br />
               <a href={tel} className="hover:text-gold">{contact.phone}</a><br />
@@ -47,7 +47,7 @@ export default function Footer() {
           </div>
 
           <form onSubmit={join}>
-            <h3 className="mb-5 font-body text-xs font-semibold uppercase tracking-[0.3em] text-gold">Newsletter</h3>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-gold">Newsletter</h3>
             <p className="mb-5 text-white/70">Seasonal offers and news from the hills, now and then.</p>
             <label className="flex items-center rounded-full border border-white/25 p-1.5 pl-6 transition focus-within:border-gold">
               <span className="sr-only">Email address</span>

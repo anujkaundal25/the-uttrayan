@@ -11,7 +11,6 @@ const layout = ['lg:row-span-2', 'lg:col-span-2', '', ''];
 export default function Facilities() {
   return (
     <section id="facilities" className="sec bg-white">
-      <span id="services" className="block" />
       <Reveal className="wrap">
         <SectionHeading eyebrow="Services and facilities" title="Everything you need, nothing you don’t"
           action={<p className="max-w-sm leading-7 text-pine/70">Places to eat, unwind and take in the hills, all a few steps from your room.</p>} />

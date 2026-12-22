@@ -5,7 +5,9 @@ import Hero from '@/components/home/Hero';
 import About from '@/components/home/About';
 import Statistics from '@/components/home/Statistics';
 import Rooms from '@/components/home/Rooms';
+import Services from '@/components/home/Services';
 import WhyUs from '@/components/home/WhyUs';
+import Gallery from '@/components/home/Gallery';
 import Testimonials from '@/components/home/Testimonials';
 import Facilities from '@/components/home/Facilities';
 import ContactCTA from '@/components/home/ContactCTA';
@@ -21,8 +23,10 @@ export default function Home() {
         <About />
         <Statistics />
         <Rooms />
+        <Services />
         <WhyUs />
         <Facilities />
+        <Gallery />
         <Testimonials />
         <Blog />
         <ContactCTA />

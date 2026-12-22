@@ -61,38 +61,45 @@ export default function Header() {
 
       {/* Slide-in drawer */}
       <aside id="site-menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Site menu" inert={!open}
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto bg-white px-8 py-10 text-pine shadow-2xl transition-transform duration-500 ease-out sm:px-10 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
-        <button ref={closeRef} onClick={closeMenu} aria-label="Close menu"
-          className="absolute right-6 top-6 cursor-pointer p-1 text-pine transition hover:rotate-90 hover:text-gold">
-          <X className="size-7" strokeWidth={2.5} />
-        </button>
+        className={`fixed inset-0 left-0 z-50 grid w-full grid-cols-1 overflow-y-auto text-pine shadow-2xl transition-transform duration-500 ease-out md:grid-cols-[minmax(360px,32rem)_1fr] ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="relative flex min-h-full flex-col overflow-y-auto bg-white px-8 py-10 sm:px-10">
+          <button ref={closeRef} onClick={closeMenu} aria-label="Close menu"
+            className="absolute right-6 top-6 cursor-pointer p-1 text-pine transition hover:rotate-90 hover:text-gold">
+            <X className="size-7" strokeWidth={2.5} />
+          </button>
 
-        <div className="flex items-center gap-4">
-          <div className="rounded bg-pine p-2"><Image src="/images/logo.png" alt="" width={150} height={162} className="h-auto w-16" /></div>
-          <div>
-            <div className="flex gap-0.5 text-gold" aria-label="Five-star stay">{[...Array(5)].map((_, i) => <Star key={i} className="size-3 fill-current" aria-hidden />)}</div>
-            <p className="mt-1 font-display text-2xl uppercase tracking-[0.3em]">The<br />Uttrayan</p>
-            <p className="text-xs uppercase tracking-[0.25em] text-pine/70">Luxury mountain hotel</p>
+          <div className="flex items-center gap-4 pr-10">
+            <div className="rounded bg-pine p-2"><Image src="/images/logo.png" alt="" width={150} height={162} className="h-auto w-16" /></div>
+            <div>
+              <div className="flex gap-0.5 text-gold" aria-label="Five-star stay">{[...Array(5)].map((_, i) => <Star key={i} className="size-3 fill-current" aria-hidden />)}</div>
+              <p className="mt-1 font-display text-2xl uppercase tracking-[0.3em]">The<br />Uttrayan</p>
+              <p className="text-xs uppercase tracking-[0.25em] text-pine/70">Luxury mountain hotel</p>
+            </div>
           </div>
+
+          <p className="mt-8 font-display text-xl">Luxury meets tranquility</p>
+          <p className="mt-2 leading-relaxed text-pine/70">Wood-warmed rooms, unhurried meals and open views from your balcony, high in the hills.</p>
+
+          <hr className="my-8 border-pine/15" />
+
+          <nav className="flex flex-col">
+            {links.map(([n, id], i) => (
+              <a key={id} href={`#${id}`} onClick={closeMenu}
+                style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
+                className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
+              </a>
+            ))}
+          </nav>
+
+          <a href="#rooms" onClick={closeMenu} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
+          <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a>
         </div>
 
-        <p className="mt-8 font-display text-xl">Luxury meets tranquility</p>
-        <p className="mt-2 leading-relaxed text-pine/70">Wood-warmed rooms, unhurried meals and open views from your balcony, high in the hills.</p>
-
-        <hr className="my-8 border-pine/15" />
-
-        <nav className="flex flex-col">
-          {links.map(([n, id], i) => (
-            <a key={id} href={`#${id}`} onClick={closeMenu}
-              style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
-              className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'}`}>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
-            </a>
-          ))}
-        </nav>
-
-        <a href="#rooms" onClick={closeMenu} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
-        <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a>
+        <div className="relative hidden overflow-hidden bg-pine md:block">
+          <Image src="/images/hero-banner.jpg" alt="The Uttrayan hotel" fill sizes="100vw" priority={open} className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-pine/20 via-transparent to-night/30" />
+        </div>
       </aside>
     </>
   );
