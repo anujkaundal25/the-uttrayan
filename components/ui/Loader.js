@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { LOADER_PLAYBACK_RATE as PLAYBACK_RATE } from "@/lib/loader"; // speed is set in lib/loader.js
+import { startScroll } from "@/lib/lenis";
 
 const LOADER_DURATION = 3000; // loader stays on screen for exactly 3s, then fades out
 const FADE_DURATION = 700; // matches Tailwind duration-700
@@ -56,6 +57,7 @@ export default function Loader() {
   useEffect(() => {
     if (state === "show") return;
     document.documentElement.style.overflow = "";
+    startScroll(); // let smooth scrolling run once the intro is fading out
     if (state === "hide") {
       const t = setTimeout(() => setState("gone"), FADE_DURATION);
       return () => clearTimeout(t);

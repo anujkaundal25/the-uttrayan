@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, Menu, X, Star } from 'lucide-react';
 import { links, contact } from '@/lib/data';
+import { startScroll, stopScroll } from '@/lib/lenis';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -16,14 +17,18 @@ export default function Header() {
     return () => window.removeEventListener('scroll', f);
   }, []);
 
+  // Restart smooth scroll before the drawer closes so a clicked #section link can scroll right away.
+  const closeMenu = () => { startScroll(); setOpen(false); };
+
   // Lock page scroll, close on Escape and move focus while the drawer is open.
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = 'hidden';
+    stopScroll();
     closeRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); menuBtnRef.current?.focus(); };
+    return () => { document.body.style.overflow = ''; startScroll(); window.removeEventListener('keydown', onKey); menuBtnRef.current?.focus(); };
   }, [open]);
 
   const tel = `tel:${contact.tel}`;
@@ -51,13 +56,13 @@ export default function Header() {
       </header>
 
       {/* Dark tint over the page */}
-      <div onClick={() => setOpen(false)} aria-hidden
+      <div onClick={closeMenu} aria-hidden
         className={`fixed inset-0 z-50 bg-night/85 transition-opacity duration-500 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
 
       {/* Slide-in drawer */}
-      <aside id="site-menu" role="dialog" aria-modal="true" aria-label="Site menu" inert={!open}
+      <aside id="site-menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Site menu" inert={!open}
         className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto bg-white px-8 py-10 text-pine shadow-2xl transition-transform duration-500 ease-out sm:px-10 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
-        <button ref={closeRef} onClick={() => setOpen(false)} aria-label="Close menu"
+        <button ref={closeRef} onClick={closeMenu} aria-label="Close menu"
           className="absolute right-6 top-6 cursor-pointer p-1 text-pine transition hover:rotate-90 hover:text-gold">
           <X className="size-7" strokeWidth={2.5} />
         </button>
@@ -78,7 +83,7 @@ export default function Header() {
 
         <nav className="flex flex-col">
           {links.map(([n, id], i) => (
-            <a key={id} href={`#${id}`} onClick={() => setOpen(false)}
+            <a key={id} href={`#${id}`} onClick={closeMenu}
               style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
               className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'}`}>
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
@@ -86,7 +91,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <a href="#rooms" onClick={() => setOpen(false)} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
+        <a href="#rooms" onClick={closeMenu} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
         <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a>
       </aside>
     </>
