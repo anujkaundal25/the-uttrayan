@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import SectionHeading from '@/components/ui/SectionHeading';
+import Reveal from '@/components/ui/Reveal';
 
 const photos = [
   { src: '1.webp', alt: 'Warmly lit restaurant dining room', tilt: '-rotate-2' },
@@ -24,11 +25,11 @@ export default function Gallery() {
 
   return (
     <section id="gallery" className="overflow-hidden bg-mist py-20 md:py-28">
-      <div className="wrap">
+      <Reveal className="wrap">
         <SectionHeading eyebrow="A glimpse of The Uttrayan" title="Moments to remember" />
-      </div>
+      </Reveal>
 
-      <div
+      <Reveal
         aria-label="Hotel photo gallery"
         className="mt-4 overflow-hidden px-6 pb-8 pt-8 md:px-[max(calc((100vw-80rem)/2),2rem)]"
       >
@@ -42,7 +43,7 @@ export default function Gallery() {
             <figure
               key={photo.src}
               tabIndex={0}
-              className={`group relative h-64 w-52 shrink-0 border-[5px] border-white bg-white p-1 shadow-xl transition duration-500 hover:z-10 hover:rotate-0 hover:scale-105 focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:h-72 md:w-1/5 ${photo.tilt} ${index % 2 === 0 ? '-translate-y-2' : 'translate-y-2'}`}
+              className={`open-card group relative h-64 w-52 shrink-0 border-[5px] border-white bg-white p-1 shadow-xl transition duration-500 hover:z-10 hover:rotate-0 hover:scale-105 focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:h-72 md:w-1/5 ${photo.tilt} ${index % 2 === 0 ? '-translate-y-2' : 'translate-y-2'}`}
             >
               <div className="relative size-full overflow-hidden">
                 <Image
@@ -56,7 +57,7 @@ export default function Gallery() {
             </figure>
           ))}
         </div>
-      </div>
+      </Reveal>
 
       {/* Pagination Dots (1 step per dot) */}
       <div className="mt-2 flex justify-center gap-2.5">

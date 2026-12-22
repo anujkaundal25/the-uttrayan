@@ -28,7 +28,7 @@ export default function ContactCTA() {
             </div>
           </div>
 
-          <address className="not-italic rounded-4xl border border-white/15 bg-white/10 p-7 backdrop-blur-md md:p-9">
+          <address className="open-card not-italic rounded-4xl border border-white/15 bg-white/10 p-7 backdrop-blur-md md:p-9">
             <ul className="divide-y divide-white/15">
               {rows.map(([Icon, label, value, href]) => (
                 <li key={label} className="flex items-center gap-5 py-5 first:pt-0 last:pb-0">

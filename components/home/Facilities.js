@@ -19,7 +19,7 @@ export default function Facilities() {
           {facilities.map(([name, img, icon, text], i) => {
             const Icon = icons[icon];
             return (
-              <article key={name} className={`group relative overflow-hidden rounded-4xl text-white ${layout[i] ?? ''}`}>
+              <article key={name} className={`open-card group relative overflow-hidden rounded-4xl text-white ${layout[i] ?? ''}`}>
                 <Image src={`/images/${img}.jpg`} alt={name} fill sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw" className="zoom" />
                 <div className="absolute inset-0 bg-linear-to-t from-night/90 via-night/30 to-transparent transition duration-500 group-hover:from-night/95 group-hover:via-night/50" />
                 <span className="absolute left-6 top-6 font-display text-lg text-white/80">{String(i + 1).padStart(2, '0')}</span>

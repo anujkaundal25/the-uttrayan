@@ -20,7 +20,6 @@ export default function Hero() {
   const section = useRef(null);
   const media = useRef(null);
   const fade = useRef([]);
-
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -33,7 +32,6 @@ export default function Hero() {
       const rect = el.getBoundingClientRect();
       const travel = rect.height - vh;
       const p = travel > 0 ? clamp(-rect.top / travel) : 0;
-
       // Shrink the video frame with a clip-path (the video itself keeps its size, so it is cropped, not squashed).
       const t = ease(clamp(p / SHRINK_END));
       const h = vh * FRAME_HEIGHT;
@@ -68,7 +66,7 @@ export default function Hero() {
     // Tall section = scroll distance for the effect; the inner stage sticks to the screen meanwhile.
     <section id="home" ref={section} className="relative h-svh bg-[#173b29]/50 motion-safe:h-[250svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <div ref={media} className="absolute inset-0 bg-night will-change-[clip-path]">
+        <div ref={media} className="absolute inset-0 z-10 bg-night will-change-[clip-path]">
           <Image
             src="/images/hero-hotel.webp"
             alt=""
@@ -96,7 +94,7 @@ export default function Hero() {
 
         <div
           ref={(n) => (fade.current[0] = n)}
-          className="relative z-10 flex h-full items-center justify-center px-5 text-center text-white"
+          className="relative z-20 flex h-full items-center justify-center px-5 text-center text-white"
         >
           <div className="rise">
             <HeroTypingText />

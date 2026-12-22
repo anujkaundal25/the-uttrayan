@@ -71,7 +71,7 @@ export default function WhyUs() {
             <TextLink href="#contact" className="mt-8">Contact us</TextLink>
           </div>
 
-          <a href="#contact" className="group/card relative block overflow-hidden rounded-[2.5rem] bg-pine p-8 text-white transition duration-500 hover:shadow-2xl hover:shadow-pine/30 md:p-12">
+          <a href="#contact" className="open-card group/card relative block overflow-hidden rounded-[2.5rem] bg-pine p-8 text-white transition duration-500 hover:shadow-2xl hover:shadow-pine/30 md:p-12">
             <Contours />
             <p className="relative text-sm uppercase tracking-[0.3em] text-white/80">Has been visited by</p>
             <p className="relative mt-3 font-display text-5xl md:text-6xl">{guests.toLocaleString('en-IN')}+ <span className="text-gold">guests</span></p>
