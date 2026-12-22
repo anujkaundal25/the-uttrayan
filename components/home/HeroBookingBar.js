@@ -52,7 +52,7 @@ export default function HeroBookingBar() {
       <div className="flex min-w-0 items-center gap-2 px-1 sm:gap-3 sm:px-2 md:flex-1">
         <CalendarDays className="size-5 shrink-0 text-pine" aria-hidden />
         <div className="min-w-0 flex-1">
-          <label htmlFor="hero-check-in" className="block text-[11px] leading-4 text-[#bc4e2c] sm:text-xs">
+          <label htmlFor="hero-check-in" className="block text-[11px] leading-4 text-gold-dark sm:text-xs">
             Check-in Date
           </label>
           <input
@@ -77,7 +77,7 @@ export default function HeroBookingBar() {
       <div className="flex min-w-0 items-center gap-2 px-1 sm:gap-3 sm:px-2 md:flex-1">
         <CalendarDays className="size-5 shrink-0 text-pine" aria-hidden />
         <div className="min-w-0 flex-1">
-          <label htmlFor="hero-check-out" className="block text-[11px] leading-4 text-[#bc4e2c] sm:text-xs">
+          <label htmlFor="hero-check-out" className="block text-[11px] leading-4 text-gold-dark sm:text-xs">
             Check-out Date
           </label>
           <input
@@ -99,7 +99,7 @@ export default function HeroBookingBar() {
         <summary className="flex cursor-pointer list-none items-center gap-2 px-1 sm:gap-3 sm:px-2 [&::-webkit-details-marker]:hidden">
           <Users className="size-5 shrink-0 text-pine" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block text-[11px] leading-4 text-[#bc4e2c] sm:text-xs">Rooms/Guests</span>
+            <span className="block text-[11px] leading-4 text-gold-dark sm:text-xs">Rooms/Guests</span>
             <span className="block truncate text-xs sm:text-sm">
               {adults} Adult{adults === '1' ? '' : 's'}, {children} Child{children === '1' ? '' : 'ren'}
             </span>

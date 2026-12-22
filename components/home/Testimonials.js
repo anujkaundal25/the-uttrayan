@@ -11,7 +11,11 @@ const pad = (n) => String(n).padStart(2, '0');
 export default function Testimonials() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const go = (n) => setI((c) => (c + n + reviews.length) % reviews.length);
+  const [reviewExpanded, setReviewExpanded] = useState(false);
+  const go = (n) => {
+    setReviewExpanded(false);
+    setI((c) => (c + n + reviews.length) % reviews.length);
+  };
 
   useEffect(() => {
     if (paused || reviews.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -36,7 +40,7 @@ export default function Testimonials() {
               ))}
             </div>
           </div>
-          <div className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-gold px-5 py-3 text-night shadow-lg" aria-hidden>
+          <div className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-white px-5 py-3 text-gold shadow-lg" aria-hidden>
             {[1, 2, 3, 4, 5].map((s) => <Star key={s} className="size-4 fill-current" />)}
           </div>
         </div>
@@ -48,7 +52,21 @@ export default function Testimonials() {
           <figure aria-live="polite" className="relative mt-10 min-h-56">
             <span aria-hidden className="absolute -left-2 -top-10 font-display text-[9rem] leading-none text-gold/25">“</span>
             <div key={i} className="rise">
-              <blockquote className="relative font-display text-2xl leading-snug md:text-3xl">{r.text}</blockquote>
+              <blockquote
+                className={`relative font-display text-2xl leading-snug md:text-3xl ${
+                  reviewExpanded ? '' : 'line-clamp-4'
+                }`}
+              >
+                {r.text}
+              </blockquote>
+              <button
+                type="button"
+                onClick={() => setReviewExpanded((expanded) => !expanded)}
+                className="mt-3 text-sm font-semibold text-gold underline underline-offset-4 transition hover:text-white"
+                aria-expanded={reviewExpanded}
+              >
+                {reviewExpanded ? 'See less' : 'See more'}
+              </button>
               <figcaption className="mt-6 flex items-center gap-4">
                 <span className="grid size-12 place-items-center rounded-full bg-gold font-display text-xl text-night">{r.name.charAt(0)}</span>
                 <span><span className="block text-gold">{r.name}</span><span className="text-sm text-white/60">Stayed at The Uttrayan</span></span>

@@ -38,7 +38,11 @@ export default function Header() {
       <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
         <div className={`wrap grid w-full grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-4'}`}>
           <button ref={menuBtnRef} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
-            className="inline-flex w-fit items-center gap-3 rounded-full bg-pine/90 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-gold hover:text-night">
+            className={`inline-flex w-fit items-center gap-3 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition duration-500 ${
+              solid
+                ? 'bg-gold text-night hover:bg-white'
+                : 'bg-pine/90 text-white hover:bg-gold hover:text-night'
+            }`}>
             <Menu className="size-5" aria-hidden />
             <span>Menu</span>
           </button>
@@ -49,7 +53,11 @@ export default function Header() {
           </a>
 
           <a href="#contact"
-            className="justify-self-end rounded-full bg-pine/90 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-gold hover:text-night sm:px-6 sm:text-sm">
+            className={`justify-self-end rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition duration-500 sm:px-6 sm:text-sm ${
+              solid
+                ? 'bg-gold text-night hover:bg-white'
+                : 'bg-pine/90 text-white hover:bg-gold hover:text-night'
+            }`}>
             Book Now
           </a>
         </div>
