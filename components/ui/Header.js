@@ -48,7 +48,7 @@ export default function Header() {
           </button>
 
           <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
-            <Image src="/Uttrayan-logo.png" alt="The Uttrayan" width={200} height={162} priority
+            <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} priority
               className="h-auto w-24 object-contain transition-all duration-500 md:w-36" />
           </a>
 

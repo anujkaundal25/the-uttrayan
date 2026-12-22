@@ -83,12 +83,12 @@ export default function About() {
             />
           </div>
 
-          <div className="absolute -bottom-6 -right-2 z-20 size-44 overflow-hidden rounded-full border-[6px] border-mist shadow-xl sm:size-52 md:-right-8">
+          <div className="absolute -bottom-6 -right-2 z-20 size-44 overflow-hidden rounded-lg border-[6px] border-mist shadow-xl sm:size-52 md:-right-8">
             <Image
-              src="/images/about-secondary.jpg"
-              alt="Balcony table facing blue ridges"
+              src="/bg/hero-hotel.webp"
+              alt="The Uttrayan hotel"
               fill
-              sizes="220px"
+              sizes="250px"
               className="object-cover"
             />
           </div>
