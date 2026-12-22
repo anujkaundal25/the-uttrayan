@@ -172,7 +172,7 @@ export default function Facilities() {
                 } ${layout[i] ?? ''}`}
               >
                 <Image
-                  src={`/images/${img}.jpg`}
+                  src={`/images/${img}`}
                   alt={name}
                   fill
                   sizes={

@@ -35,7 +35,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/60 to-transparent backdrop-blur-md'}`}>
+      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
         <div className={`wrap grid w-full grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-4'}`}>
           <button ref={menuBtnRef} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
             className={`inline-flex w-fit items-center gap-3 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition duration-500 ${
@@ -48,7 +48,7 @@ export default function Header() {
           </button>
 
           <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
-            <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} priority
+            <Image src="/Uttrayan-logo.png" alt="The Uttrayan" width={200} height={162} priority
               className="h-auto w-24 object-contain transition-all duration-500 md:w-36" />
           </a>
 
@@ -77,7 +77,7 @@ export default function Header() {
           </button>
 
           <div className="flex items-center gap-4 pr-10">
-            <div className="rounded bg-pine p-2"><Image src="/images/logo.png" alt="" width={150} height={162} className="h-auto w-16" /></div>
+            <div className="rounded bg-pine p-2"><Image src="/Uttrayan-logo.png" alt="" width={150} height={162} className="h-auto w-16" /></div>
             <div>
               <div className="flex gap-0.5 text-gold" aria-label="Five-star stay">{[...Array(5)].map((_, i) => <Star key={i} className="size-3 fill-current" aria-hidden />)}</div>
               <p className="mt-1 font-display text-2xl uppercase tracking-[0.3em]">The<br />Uttrayan</p>
@@ -101,7 +101,7 @@ export default function Header() {
           </nav>
 
           <a href="#rooms" onClick={closeMenu} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
-          <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a>
+          {/* <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a> */}
         </div>
 
         <div className="relative hidden overflow-hidden bg-pine md:block">

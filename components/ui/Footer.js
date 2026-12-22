@@ -14,7 +14,7 @@ export default function Footer() {
         <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-[1.25fr_0.8fr_0.8fr] md:gap-10">
           <div>
             <div className="mb-5 flex items-center gap-4">
-              <Image src="/images/logo.png" alt="" width={72} height={72} className="h-14 w-14 object-contain" />
+              <Image src="/Uttrayan-logo.png" alt="" width={72} height={72} className="h-14 w-14 object-contain" />
               <h2 className="font-display text-2xl md:text-3xl">The Uttrayan</h2>
             </div>
             <p className="max-w-md leading-7 text-white/65">
