@@ -5,7 +5,7 @@ button:not(:disabled),[role=button]{cursor:pointer}
 body{font-family:var(--font-body);background:var(--color-mist);color:#24322b;overflow-x:hidden}
 @layer base{h1,h2,h3{font-family:var(--font-display);line-height:1.1}}
 @layer components{
- .wrap{@apply mx-auto max-w-6xl px-5}
+ .wrap{@apply mx-auto max-w-7xl px-5} /* one container for the whole site: header, sections and footer line up */
  .sec{@apply py-20 md:py-28}
  .h2{@apply text-4xl md:text-5xl text-pine}
  .btn{@apply inline-block cursor-pointer text-center px-7 py-3 border border-gold bg-gold text-night transition hover:bg-transparent hover:text-gold}
@@ -16,4 +16,5 @@ body{font-family:var(--font-body);background:var(--color-mist);color:#24322b;ove
 .rise{animation:rise 1.2s both}@keyframes rise{from{opacity:0;transform:translateY(30px)}}
 .spin-slow{animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .hero-zoom{animation:heroZoom 12s ease-out both}@keyframes heroZoom{from{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.rise,.hero-zoom,.spin-slow{animation:none}}
+.scroll-dot{animation:scrollDot 1.8s ease-in-out infinite}@keyframes scrollDot{0%{opacity:0;transform:translateY(0)}30%{opacity:1}80%{opacity:0;transform:translateY(18px)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.rise,.hero-zoom,.spin-slow,.scroll-dot{animation:none}}

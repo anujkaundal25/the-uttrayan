@@ -22,9 +22,9 @@ export default function Statistics() {
 
   return (
     <section ref={ref} aria-label="The Uttrayan in numbers" className="px-4 pb-8">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-pine px-6 py-14 text-white md:py-16">
+      <div className="relative mx-auto max-w-[86rem] overflow-hidden rounded-[2.5rem] bg-pine py-14 text-white md:py-16">
         <Contours className="inset-0 size-full text-gold/15" lines={7} />
-        <dl className="relative grid grid-cols-2 gap-y-10 md:grid-cols-5 md:divide-x md:divide-gold/25">
+        <dl className="wrap relative grid grid-cols-2 gap-y-10 md:grid-cols-5 md:divide-x md:divide-gold/25">
           {stats.map(([n, label]) => (
             <div key={label} className="flex flex-col-reverse items-center px-4 text-center">
               <dt className="mt-3 text-xs uppercase tracking-[0.25em] text-white/75">{label}</dt>

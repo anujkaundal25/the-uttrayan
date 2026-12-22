@@ -25,7 +25,7 @@ export default function Testimonials() {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <Contours className="-right-20 top-0 h-full w-2/3 text-gold/10" lines={9} />
       <div className="wrap relative grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <div className="relative mx-auto w-full max-w-sm">
+        <div className="relative mx-auto w-full max-w-sm lg:mx-0">
           <div className="relative aspect-3/4 overflow-hidden rounded-t-full rounded-b-[2.5rem] border border-gold/30 p-3">
             <div className="relative size-full overflow-hidden rounded-t-full rounded-b-4xl">
               {/* All photos are stacked; the active one fades and settles into place */}

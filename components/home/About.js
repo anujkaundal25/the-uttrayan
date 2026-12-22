@@ -24,7 +24,7 @@ export default function About() {
             <Image src="/images/about-secondary.jpg" alt="Balcony table facing blue ridges" fill sizes="220px" className="object-cover" />
           </div>
           {years && (
-            <div className="absolute -left-2 top-10 rounded-3xl bg-pine px-6 py-5 text-white shadow-xl md:-left-8">
+            <div className="absolute left-5 top-10 rounded-3xl bg-pine px-6 py-5 text-white shadow-xl">
               <p className="font-display text-5xl leading-none text-gold">{years}+</p>
               <p className="mt-1 text-xs uppercase tracking-[0.25em]">Years of<br />hospitality</p>
             </div>

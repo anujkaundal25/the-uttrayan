@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Phone, ArrowRight, X, Star } from 'lucide-react';
-import { CgMenuRightAlt } from 'react-icons/cg';
+import { ArrowRight, Menu, X, Star } from 'lucide-react';
 import { links, contact } from '@/lib/data';
 
 export default function Header() {
@@ -31,24 +30,23 @@ export default function Header() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/50 to-transparent'}`}>
-        <div className={`wrap grid grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-3'}`}>
-          <a href={tel} className="flex items-center gap-2 justify-self-start text-sm uppercase tracking-[0.2em] text-white hover:text-gold">
-            <Phone className="size-4 md:hidden" aria-hidden />
-            <span className="hidden md:inline">Call:</span>
-            <span className="hidden underline underline-offset-4 md:inline">{contact.phone}</span>
-            <span className="sr-only md:hidden">Call {contact.phone}</span>
-          </a>
-          <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
-            <Image src="/images/logo.png" alt="The Uttrayan" width={150} height={162} priority
-              className={`object-contain transition-all duration-500 ${solid ? 'size-16 md:size-20' : 'size-24 md:size-[130px]'}`} />
-          </a>
+      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg backdrop-blur' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
+        <div className={`wrap grid w-full grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-4'}`}>
           <button ref={menuBtnRef} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
-            className="group flex items-center gap-3 justify-self-end text-sm uppercase tracking-[0.2em] text-white hover:text-gold">
-            {/* <span className="hidden sm:inline">Menus</span> */}
-            <CgMenuRightAlt className="size-10 cursor-pointer transition-transform group-hover:scale-110" aria-hidden />
-            <span className="sr-only sm:hidden">Open menu</span>
+            className="inline-flex w-fit items-center gap-3 rounded-full bg-pine/90 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-gold hover:text-night">
+            <Menu className="size-5" aria-hidden />
+            <span>Menu</span>
           </button>
+
+          <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
+            <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} priority
+              className="h-auto w-20 object-contain transition-all duration-500 md:w-28" />
+          </a>
+
+          <a href="#contact"
+            className="justify-self-end rounded-full bg-pine/90 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-gold hover:text-night sm:px-6 sm:text-sm">
+            Book Now
+          </a>
         </div>
       </header>
 
@@ -88,7 +86,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <a href="#rooms" onClick={() => setOpen(false)} className="btn mt-8">Book Now</a>
+        <a href="#rooms" onClick={() => setOpen(false)} className="mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night transition hover:bg-pine hover:text-gold">Book Now</a>
         <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a>
       </aside>
     </>

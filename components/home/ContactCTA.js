@@ -13,11 +13,11 @@ export default function ContactCTA() {
   ];
   return (
     <section id="contact" className="px-4 py-20 md:py-28">
-      <Reveal className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] text-white">
+      <Reveal className="relative mx-auto max-w-[86rem] overflow-hidden rounded-[2.5rem] text-white">
         <Image src="/images/terrace.jpg" alt="" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-linear-to-r from-night/95 via-night/80 to-night/40" />
 
-        <div className="relative grid items-center gap-12 px-6 py-16 sm:px-12 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:px-20">
+        <div className="wrap relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <Eyebrow light>Plan your stay</Eyebrow>
             <h2 className="mt-4 text-5xl leading-[1.02] md:text-7xl">Your mountain escape <em className="text-gold">awaits</em></h2>
