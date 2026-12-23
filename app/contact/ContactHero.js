@@ -17,8 +17,8 @@ export default function ContactHero() {
             <span aria-current="page">Contact</span>
           </nav>
           <h1 className="mt-6 font-display text-[clamp(3.25rem,8vw,7rem)] font-medium leading-[0.9]">
-            <span className="rise block">Plan your</span>
-            <span className="rise block text-gold [animation-delay:.15s]">stay with us</span>
+            <span className="rise block">Plan Your</span>
+            <span className="rise block text-gold [animation-delay:.15s]">Stay With Us</span>
           </h1>
           <p className="rise mt-8 max-w-md text-lg leading-8 text-white/80 [animation-delay:.3s]">
             Call, message or email the front desk, or send us a note below and we will reply the same day.

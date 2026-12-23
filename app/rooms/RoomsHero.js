@@ -25,7 +25,7 @@ export default function RoomsHero() {
           </nav>
           <h1 className="mt-6 font-display text-[clamp(3.25rem,8vw,7rem)] font-medium leading-[0.9]">
             <span className="rise block">Rooms &amp;</span>
-            <span className="rise block text-gold [animation-delay:.15s]">villas</span>
+            <span className="rise block text-gold [animation-delay:.15s]">Villas</span>
           </h1>
           <p className="rise mt-8 max-w-md text-lg leading-8 text-white/80 [animation-delay:.3s]">
             From cosy Deluxe Rooms for two to three-level villas for the whole family, every stay comes with warm
@@ -48,7 +48,7 @@ export default function RoomsHero() {
               See all rooms <ArrowDown className="size-4" aria-hidden />
             </a>
             <a href="/contact#book" className="fill-btn rounded-full border border-white/40 px-7 py-3.5 text-white [--fill:var(--color-gold)] hover:text-night">
-              Book your stay
+              Book Your Stay
             </a>
           </div>
         </div>

@@ -18,12 +18,35 @@ function nextDate(value) {
   return dateValue(date);
 }
 
+// Thin vertical line with a small diamond in the middle, between the fields.
+function Divider() {
+  return (
+    <span aria-hidden className="hidden h-11 shrink-0 flex-col items-center md:flex">
+      <span className="w-px flex-1 bg-linear-to-b from-transparent to-pine/30" />
+      <Diamond className="my-1 size-3.5 text-gold-dark" strokeWidth={1.6} />
+      <span className="w-px flex-1 bg-linear-to-t from-transparent to-pine/30" />
+    </span>
+  );
+}
+
 export default function HeroBookingBar() {
   const [minDate, setMinDate] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [adults, setAdults] = useState('1');
   const [children, setChildren] = useState('0');
+  const [show, setShow] = useState(false); // slide the bar up once the intro loader starts fading out
+
+  useEffect(() => {
+    const loaderGone = () => {
+      const l = document.querySelector('[data-loader]');
+      return !l || l.classList.contains('opacity-0');
+    };
+    if (loaderGone()) { setShow(true); return; }
+    const observer = new MutationObserver(() => { if (loaderGone()) { setShow(true); observer.disconnect(); } });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const today = new Date();
@@ -47,7 +70,7 @@ export default function HeroBookingBar() {
   return (
     <form
       onSubmit={submitBooking}
-      className="rise absolute bottom-24 left-1/2 z-20 grid w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 grid-cols-2 items-center gap-2 rounded-[1.75rem] bg-white p-3 text-night shadow-xl sm:p-4 md:flex md:gap-1 md:rounded-full md:py-2 md:pl-5 md:pr-2"
+      className={`${show ? 'slide-up-in' : 'opacity-0'} absolute bottom-24 left-1/2 z-20 grid w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 grid-cols-2 items-center gap-2 rounded-[1.75rem] bg-white p-3 text-night shadow-xl sm:p-4 md:flex md:gap-1 md:rounded-full md:py-2 md:pl-5 md:pr-2`}
     >
       <div className="flex min-w-0 items-center gap-2 px-1 sm:gap-3 sm:px-2 md:flex-1">
         <CalendarDays className="size-5 shrink-0 text-pine" aria-hidden />
@@ -72,7 +95,7 @@ export default function HeroBookingBar() {
         </div>
       </div>
 
-      <Diamond className="hidden size-4 text-stone-500 md:block" aria-hidden />
+      <Divider />
 
       <div className="flex min-w-0 items-center gap-2 px-1 sm:gap-3 sm:px-2 md:flex-1">
         <CalendarDays className="size-5 shrink-0 text-pine" aria-hidden />
@@ -93,7 +116,7 @@ export default function HeroBookingBar() {
         </div>
       </div>
 
-      <Diamond className="hidden size-4 text-stone-500 md:block" aria-hidden />
+      <Divider />
 
       <details className="group relative col-span-2 min-w-0 md:flex-[1.15]">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-1 sm:gap-3 sm:px-2 [&::-webkit-details-marker]:hidden">

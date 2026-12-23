@@ -90,7 +90,7 @@ export function AboutHero() {
 
           <div className="hero-open-left mt-9 flex flex-wrap gap-4 [animation-delay:.4s]">
             <a href="/contact#book" className="fill-btn inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-night [--fill:white]">
-              Book your stay <ArrowRight className="size-4" aria-hidden />
+              Book Your Stay <ArrowRight className="size-4" aria-hidden />
             </a>
             <a href="#our-story" className="fill-btn inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-white [--fill:var(--color-gold)] hover:text-night">
               Our story
@@ -307,7 +307,7 @@ export function Hospitality() {
 
         <div className="mt-14 text-center">
           <a href="/contact#book" className="fill-btn inline-flex items-center gap-2 rounded-full bg-pine px-7 py-3.5 font-semibold text-white [--fill:var(--color-gold)] hover:text-night">
-            Book your stay <ArrowRight className="size-4" aria-hidden />
+            Book Your Stay <ArrowRight className="size-4" aria-hidden />
           </a>
         </div>
       </div>

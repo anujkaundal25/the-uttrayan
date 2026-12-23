@@ -31,10 +31,12 @@ body{font-family:var(--font-body);background:var(--color-mist);color:#24322b;ove
 @keyframes modalCardOpen{from{opacity:0;transform:perspective(900px) translateY(24px) scale(.88) rotateX(8deg)}to{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotateX(0)}}
 .rise{animation:rise 1.2s both}@keyframes rise{from{opacity:0;transform:translateY(30px)}}
 /* Text that slides up from behind a mask (wrap it in an overflow-hidden element) */
+/* Slides up from below and fades in (the home booking bar) */
+.slide-up-in{animation:slideUpIn 1.1s cubic-bezier(.2,.75,.25,1) .2s both}@keyframes slideUpIn{from{opacity:0;transform:translateY(90px)}}
 .rise-mask{animation:riseMask 1.1s cubic-bezier(.2,.75,.25,1) both}@keyframes riseMask{from{transform:translateY(110%)}}
 .hero-open-left{animation:heroOpenLeft .9s cubic-bezier(.2,.75,.25,1) both}
 @keyframes heroOpenLeft{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-24px)}to{opacity:1;clip-path:inset(0);transform:translateX(0)}}
 .spin-slow{animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .hero-zoom{animation:heroZoom 12s ease-out both}@keyframes heroZoom{from{transform:scale(1.12)}}
 .scroll-dot{animation:scrollDot 1.8s ease-in-out infinite}@keyframes scrollDot{0%{opacity:0;transform:translateY(0)}30%{opacity:1}80%{opacity:0;transform:translateY(18px)}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.reveal .open-card:not([data-card-in]){opacity:1}:is(.fill-btn,.btn,.btn-dark)::before{transition:none}.open-card[data-card-in],.card-modal,.rise,.hero-open-left,.hero-zoom,.rise-mask,.spin-slow,.scroll-dot{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.reveal .open-card:not([data-card-in]){opacity:1}:is(.fill-btn,.btn,.btn-dark)::before{transition:none}.open-card[data-card-in],.card-modal,.rise,.hero-open-left,.hero-zoom,.rise-mask,.slide-up-in,.spin-slow,.scroll-dot{animation:none}}

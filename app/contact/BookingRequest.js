@@ -4,7 +4,8 @@ import { Clock, X } from 'lucide-react';
 import { roomTypes, contact, mail } from '@/lib/data';
 import { PICK_ROOM_EVENT } from '@/lib/pickRoom';
 
-const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(contact.address)}&z=13&output=embed`;
+// Google Maps embed pinned on The Uttrayan (from Google Maps > Share > Embed a map).
+const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d970.8421160051279!2d77.89466366962196!3d30.661513452025503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390f350043c72efd%3A0xbf2d959372286130!2sThe%20Uttrayan!5e1!3m2!1sen!2sin!4v1798023979657!5m2!1sen!2sin';
 
 // HOURS: placeholder times, replace with the hotel's real ones. closed: true shows a cross instead of a clock.
 const hours = [
@@ -69,7 +70,8 @@ export default function BookingRequest() {
               title="Map showing The Uttrayan in Purodi New, Chakrata"
               src={mapEmbed}
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
               className="absolute inset-0 size-full border-0"
             />
           </div>

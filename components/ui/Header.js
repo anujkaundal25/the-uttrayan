@@ -6,9 +6,6 @@ import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { links, linkHref, contact, serviceMenu } from '@/lib/data';
 import { startScroll, stopScroll } from '@/lib/lenis';
 
-// FAQ has no page yet, so the menu shows it as text, not a link.
-const isFaq = (id) => /^[#/]?faq$/.test(id);
-
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -101,13 +98,7 @@ export default function Header() {
           <nav className="grid grid-flow-col grid-cols-2 grid-rows-[repeat(4,auto)] content-start gap-x-6">
             {links.map(([n, id], i) => {
               const style = { transitionDelay: open ? `${150 + i * 50}ms` : '0ms' };
-              const className = `group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'} ${isFaq(id) ? 'text-pine/70' : 'hover:text-gold'}`;
-
-              if (isFaq(id)) return (
-                <span key={id} style={style} className={className}>
-                  <ArrowRight className="size-4" aria-hidden />{n}
-                </span>
-              );
+              const className = `group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'} hover:text-gold`;
 
               const link = (
                 <a key={id} href={to(id)} onClick={closeMenu} style={style} className={className}>

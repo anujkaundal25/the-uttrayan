@@ -6,7 +6,7 @@ import { pages, contact, mail, social } from '@/lib/data';
 import { lenisRef } from '@/lib/lenis';
 
 // Every page of the site, in menu order, for the footer's Explore list.
-const footerOrder = ['home', 'about', 'rooms', 'gallery', 'blog', 'contact'];
+const footerOrder = ['home', 'about', 'rooms', 'gallery', 'blog', 'faq', 'contact'];
 
 const TOP_SCROLL_SECONDS = 2.5; // how long the glide back to the top takes
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -29,7 +29,7 @@ export default function Footer() {
         <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-[1.25fr_0.8fr_0.8fr] md:gap-10">
           <div>
             <div className="mb-6">
-              <Image src="/Uttrayan-logo.png" alt="The Uttrayan" width={150} height={162} className="h-auto w-32 object-contain md:w-36" />
+              <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} className="h-auto w-36 object-contain md:w-44" />
             </div>
             <p className="max-w-md leading-7 text-white/65">
               Luxury, comfort and genuine hospitality in the peaceful hills of Chakrata.
@@ -42,7 +42,7 @@ export default function Footer() {
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
               {footerOrder.filter((id) => pages[id]).map((id) => [id, pages[id]]).map(([id, href]) => (
                 <li key={id}>
-                  <a href={href} className="capitalize text-white/75 transition hover:text-gold">{id}</a>
+                  <a href={href} className="capitalize text-white/75 transition hover:text-gold">{id === 'faq' ? 'FAQ' : id}</a>
                 </li>
               ))}
             </ul>
