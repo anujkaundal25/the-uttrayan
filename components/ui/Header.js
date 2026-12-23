@@ -10,11 +10,20 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const closeRef = useRef(null);
   const menuBtnRef = useRef(null);
 
   useEffect(() => {
-    const f = () => setSolid(window.scrollY > 40);
+    // Hide the header while scrolling down, bring it back on any scroll up.
+    let last = window.scrollY;
+    const f = () => {
+      const y = window.scrollY;
+      setSolid(y > 40);
+      if (y < 120) setHidden(false);
+      else if (Math.abs(y - last) > 6) setHidden(y > last);
+      if (Math.abs(y - last) > 6 || y < 120) last = y;
+    };
     f(); window.addEventListener('scroll', f);
     return () => window.removeEventListener('scroll', f);
   }, []);
@@ -44,7 +53,8 @@ export default function Header() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${solid ? 'bg-pine/95 shadow-lg' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
+      <header onFocusCapture={() => setHidden(false)}
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${hidden && !open ? '-translate-y-full' : 'translate-y-0'} ${solid ? 'bg-pine/95 shadow-lg' : 'bg-linear-to-b from-black/60 to-transparent'}`}>
         <div className={`wrap grid w-full grid-cols-3 items-center transition-all duration-500 ${solid ? 'py-2' : 'py-4'}`}>
           <button ref={menuBtnRef} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
             className={`inline-flex w-fit items-center gap-3 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] fill-btn ${
