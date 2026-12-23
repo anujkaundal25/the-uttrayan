@@ -3,6 +3,18 @@ import Image from 'next/image';
 import { ArrowUp } from 'lucide-react';
 import Contours from './Contours';
 import { links, contact, mail, social } from '@/lib/data';
+import { lenisRef } from '@/lib/lenis';
+
+const TOP_SCROLL_SECONDS = 2.5; // how long the glide back to the top takes
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Glide slowly back to the top instead of jumping there.
+function scrollToTop(e) {
+  e.preventDefault();
+  const lenis = lenisRef.current;
+  if (lenis) lenis.scrollTo(0, { duration: TOP_SCROLL_SECONDS, easing: easeInOutCubic, force: true });
+  else window.scrollTo({ top: 0, behavior: 'smooth' }); // reduced motion: Lenis is off
+}
 
 export default function Footer() {
   const tel = `tel:${contact.tel}`;
@@ -52,7 +64,7 @@ export default function Footer() {
         <div className="grid items-center gap-4 border-t border-white/10 py-6 text-center text-xs uppercase tracking-[0.18em] text-white/50 sm:grid-cols-3">
           <p className="sm:text-left">© {new Date().getFullYear()} The Uttrayan</p>
           <a href={social.instagram} target="_blank" rel="noreferrer" className="transition hover:text-gold">Instagram</a>
-          <a href="#home" className="group flex items-center justify-center gap-3 transition hover:text-gold sm:justify-end">
+          <a href="#home" onClick={scrollToTop} className="group flex items-center justify-center gap-3 transition hover:text-gold sm:justify-end">
             All rights reserved
             <span className="grid size-9 place-items-center rounded-full border border-white/20 transition group-hover:-translate-y-1 group-hover:border-gold">
               <ArrowUp className="size-4" aria-hidden />
