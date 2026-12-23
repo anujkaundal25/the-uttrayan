@@ -103,7 +103,7 @@ export default function RateCard() {
         );
       })}
 
-      <footer className="border-t border-white/15 px-5 py-12 text-center">
+      <footer className="border-t border-white/15 px-5 py-12 text-center border-b-[5px] border-white">
         <p className="text-sm uppercase tracking-[0.12em] text-white/75">
           Note: rates change with the season. Call us for today&apos;s rate.
         </p>
