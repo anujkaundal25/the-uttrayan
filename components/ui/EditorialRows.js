@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
 // Large photo beside its story, alternating sides down the page.
-// items: [{ title, subtitle, text, image, alt }]. action(item): optional button under each story.
+// items: [{ id?, title, subtitle, text, image, alt }] (id makes the row a link target, e.g. /services#paakuyi-dining). action(item): optional button under each story.
 export default function EditorialRows({ heading, intro, items, action, className = 'bg-mist' }) {
   return (
     <section className={`sec ${className}`}>
@@ -17,7 +17,7 @@ export default function EditorialRows({ heading, intro, items, action, className
           {items.map((item, i) => {
             const flip = i % 2 === 1;
             return (
-              <article key={item.title} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-0">
+              <article key={item.title} id={item.id} className="scroll-mt-28 grid items-center gap-10 lg:grid-cols-12 lg:gap-0">
                 <div className={`relative lg:col-span-7 ${flip ? 'lg:order-2 lg:col-start-6' : ''}`}>
                   <div className={`relative aspect-[4/3] overflow-hidden ${flip ? 'rounded-t-[10rem] rounded-b-3xl' : 'rounded-3xl'}`}>
                     <Image src={item.image} alt={item.alt} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />

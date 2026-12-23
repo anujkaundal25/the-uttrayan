@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Menu, X } from 'lucide-react';
-import { links, linkHref, contact } from '@/lib/data';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { links, linkHref, contact, serviceMenu } from '@/lib/data';
 import { startScroll, stopScroll } from '@/lib/lenis';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [subOpen, setSubOpen] = useState(false);
   const closeRef = useRef(null);
   const menuBtnRef = useRef(null);
 
@@ -92,18 +93,64 @@ export default function Header() {
 
           <hr className="my-8 border-pine/15" />
 
-          {/* Two columns let every page and home-section link share the menu. */}
-          <nav className="grid grid-cols-2 gap-x-6">
-            {links.map(([n, id], i) => (
-              <a key={id} href={to(id)} onClick={closeMenu}
-                style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
-                className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
-              </a>
-            ))}
-          </nav>
+          {/* Show only the main site pages and keep FAQ as a label until its page is available. */}
+          {/* Two columns filled top to bottom (4 + 3), so the Services submenu opens without leaving a gap beside it. */}
+          <nav className="grid grid-flow-col grid-cols-2 grid-rows-[repeat(4,auto)] content-start gap-x-6">
+            {links.map(([n, id], i) => {
+              const style = { transitionDelay: open ? `${150 + i * 50}ms` : '0ms' };
+              const className = `group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'} ${id === 'faq' ? 'text-pine/70' : 'hover:text-gold'}`;
 
-          <a href={onHome ? '#rooms' : bookHref} onClick={closeMenu} className="fill-btn mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night [--fill:var(--color-pine)] hover:text-gold">Book Now</a>
+              if (id === 'faq') return (
+                <span key={id} style={style} className={className}>
+                  <ArrowRight className="size-4" aria-hidden />{n}
+                </span>
+              );
+
+              const link = (
+                <a key={id} href={to(id)} onClick={closeMenu} style={style} className={className}>
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
+                </a>
+              );
+              if (!/services$/.test(id)) return link;
+
+              // Services: the link plus a toggle that opens its submenu.
+              return (
+                <div key={id}>
+                  <div className="flex items-center justify-between gap-2">
+                    {link}
+                    <button type="button" onClick={() => setSubOpen((v) => !v)} aria-expanded={subOpen} aria-controls="services-submenu"
+                      aria-label={subOpen ? 'Hide services' : 'Show services'}
+                      className="cursor-pointer rounded-full p-1.5 text-pine transition hover:bg-pine/5 hover:text-gold">
+                      <ChevronDown className={`size-4 transition-transform duration-300 ${subOpen ? 'rotate-180' : ''}`} aria-hidden />
+                    </button>
+                  </div>
+                  <div id="services-submenu" inert={!subOpen}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${subOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                    <ul className="overflow-hidden border-l border-gold/60 pl-4 ml-2">
+                      {serviceMenu.map(([label, slug]) => (
+                        <li key={slug}>
+                          <a href={pathname === '/services' ? `#${slug}` : `/services#${slug}`} onClick={closeMenu}
+                            className="block py-1.5 text-sm text-pine/75 transition hover:translate-x-1 hover:text-gold">
+                            {label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Book Now sits in the right column, under Contact. */}
+            {/* The wrapper slides in with the menu; the button keeps its own quick hover colour change. */}
+            <div style={{ transitionDelay: open ? `${150 + links.length * 50}ms` : '0ms' }}
+              className={`col-start-2 row-start-4 mt-2 self-start transition-all duration-500 ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
+              <a href={onHome ? '#rooms' : bookHref} onClick={closeMenu}
+                className="fill-btn inline-block rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-night [--fill:var(--color-pine)] hover:text-gold">
+                Book Now
+              </a>
+            </div>
+          </nav>
           {/* <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a> */}
         </div>
 

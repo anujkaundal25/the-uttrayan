@@ -3,7 +3,7 @@ import Footer from '@/components/ui/Footer';
 import PageHero from '@/components/ui/PageHero';
 import EditorialRows from '@/components/ui/EditorialRows';
 import ContactCTA from '@/components/home/ContactCTA';
-import { services, mail } from '@/lib/data';
+import { services, mail, slugify } from '@/lib/data';
 
 export const metadata = {
   title: 'Services | The Uttrayan, Chakrata',
@@ -25,7 +25,7 @@ export default function ServicesPage() {
         <EditorialRows
           heading="Everything we offer"
           intro="Tell us what you have in mind and we will put the details together for you."
-          items={services.map((s) => ({ title: s.title, subtitle: s.fullName, text: s.text, image: s.image, alt: s.alt }))}
+          items={services.map((s) => ({ id: slugify(s.title), title: s.title, subtitle: s.fullName, text: s.text, image: s.image, alt: s.alt }))}
           action={(item) => (
             <a href={mail(`Enquiry: ${item.title}`)} className="btn-dark rounded-full">
               Ask about {item.title.toLowerCase()}

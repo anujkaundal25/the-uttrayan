@@ -1,9 +1,8 @@
 'use client';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import { ArrowUp } from 'lucide-react';
 import Contours from './Contours';
-import { links, pages, linkHref, contact, mail, social } from '@/lib/data';
+import { links, contact, mail, social } from '@/lib/data';
 import { lenisRef } from '@/lib/lenis';
 
 const TOP_SCROLL_SECONDS = 2.5; // how long the glide back to the top takes
@@ -19,8 +18,6 @@ function scrollToTop(e) {
 
 export default function Footer() {
   const tel = `tel:${contact.tel}`;
-  const onHome = usePathname() === '/';
-  const to = (id) => linkHref(id, onHome);
   return (
     <footer className="relative overflow-hidden bg-[#08251a] text-white">
       <Contours className="-right-20 top-0 h-72 w-2/3 text-gold/10" lines={8} />
@@ -40,9 +37,9 @@ export default function Footer() {
           <nav aria-label="Footer navigation">
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Explore</h3>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {links.filter(([, id]) => pages[id]).map(([name, id]) => (
+              {links.map(([name, id]) => (
                 <li key={id}>
-                  <a href={to(id)} className="text-white/75 transition hover:text-gold">{name}</a>
+                  <span className="text-white/75">{name}</span>
                 </li>
               ))}
             </ul>
