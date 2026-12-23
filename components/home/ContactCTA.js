@@ -36,7 +36,7 @@ export default function ContactCTA() {
             <h2 className="mt-4 text-5xl leading-[1.02] md:text-7xl">Your mountain escape <em className="text-gold">awaits</em></h2>
             <p className="mt-6 max-w-lg text-lg text-white/80">Ask us about rooms, dates or anything else before you travel. We usually reply the same day.</p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <a href={mail('Enquiry')} className="rounded-full bg-gold px-8 py-4 text-sm uppercase tracking-[0.2em] text-night transition hover:bg-white">Send an enquiry</a>
+              <a href={mail('Enquiry')} className="fill-btn rounded-full bg-gold px-8 py-4 text-sm uppercase tracking-[0.2em] text-night [--fill:white]">Send an enquiry</a>
               <a href={tel} className="rounded-full border border-white/60 px-8 py-4 text-sm uppercase tracking-[0.2em] transition hover:border-gold hover:text-gold">Call us</a>
             </div>
           </div>

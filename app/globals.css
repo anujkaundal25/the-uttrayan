@@ -8,23 +8,29 @@ body{font-family:var(--font-body);background:var(--color-mist);color:#24322b;ove
  .wrap{@apply mx-auto max-w-7xl px-5} /* one container for the whole site: header, sections and footer line up */
  .sec{@apply py-20 md:py-28}
  .h2{@apply text-4xl md:text-5xl text-pine}
- .btn{@apply inline-block cursor-pointer text-center px-7 py-3 border border-gold bg-gold text-night transition hover:bg-transparent hover:text-gold}
- .btn-dark{@apply inline-block cursor-pointer text-center px-6 py-3 border border-pine text-pine transition hover:bg-pine hover:text-gold}
+ .btn{@apply inline-block cursor-pointer text-center px-7 py-3 border border-gold bg-gold text-night hover:text-gold;--fill:var(--color-night)}
+ .btn-dark{@apply inline-block cursor-pointer text-center px-6 py-3 border border-pine text-pine hover:text-gold;--fill:var(--color-pine)}
  .zoom{@apply object-cover transition duration-700 group-hover:scale-110}
 }
 .reveal{opacity:0;transform:translateY(24px);transition:.8s}.reveal.in{opacity:1;transform:none}
-.open-card{transform-origin:center bottom;backface-visibility:hidden;will-change:transform}
-.reveal.in .open-card{animation:cardOpen .85s cubic-bezier(.2,.75,.25,1) both}
-.reveal.in .open-card:nth-child(2){animation-delay:.08s}
-.reveal.in .open-card:nth-child(3){animation-delay:.16s}
-.reveal.in .open-card:nth-child(4){animation-delay:.24s}
-.reveal.in .open-card:nth-child(5){animation-delay:.32s}
-.reveal.in .open-card:nth-child(6){animation-delay:.40s}
-@keyframes cardOpen{from{opacity:0;transform:perspective(900px) translateY(38px) rotateX(-8deg) scale(.94)}to{opacity:1;transform:perspective(900px) translateY(0) rotateX(0) scale(1)}}
+/* Cards: hidden until each one scrolls into view (Reveal adds data-card-in), then they swing open
+   one after another. --card-delay is set per card by Reveal so cards entering together stagger. */
+.open-card{transform-origin:center bottom;backface-visibility:hidden}
+.reveal .open-card:not([data-card-in]){opacity:0}
+.open-card[data-card-in]{animation:cardOpen 1s cubic-bezier(.2,.75,.25,1) var(--card-delay,0ms) both}
+@keyframes cardOpen{
+ 0%{opacity:0;transform:perspective(1000px) translateY(60px) rotateX(-18deg) scale(.9);filter:blur(4px)}
+ 60%{opacity:1;filter:blur(0)}
+ 100%{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0) scale(1);filter:none}}
+/* Buttons: on hover a colour panel sweeps in from the left, and back out to the right on leave. */
+.fill-btn,.btn,.btn-dark{position:relative;isolation:isolate;overflow:hidden;transition:color .45s ease,border-color .45s ease,box-shadow .45s ease,transform .2s ease}
+:is(.fill-btn,.btn,.btn-dark)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--fill,var(--color-pine));transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.77,0,.175,1)}
+:is(.fill-btn,.btn,.btn-dark):is(:hover,:focus-visible)::before{transform:scaleX(1);transform-origin:left}
+:is(.fill-btn,.btn,.btn-dark):active{transform:scale(.97)}
 .card-modal{animation:modalCardOpen .42s cubic-bezier(.2,.75,.25,1) both}
 @keyframes modalCardOpen{from{opacity:0;transform:perspective(900px) translateY(24px) scale(.88) rotateX(8deg)}to{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotateX(0)}}
 .rise{animation:rise 1.2s both}@keyframes rise{from{opacity:0;transform:translateY(30px)}}
 .spin-slow{animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .hero-zoom{animation:heroZoom 12s ease-out both}@keyframes heroZoom{from{transform:scale(1.12)}}
 .scroll-dot{animation:scrollDot 1.8s ease-in-out infinite}@keyframes scrollDot{0%{opacity:0;transform:translateY(0)}30%{opacity:1}80%{opacity:0;transform:translateY(18px)}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.reveal.in .open-card,.card-modal,.rise,.hero-zoom,.spin-slow,.scroll-dot{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.reveal .open-card:not([data-card-in]){opacity:1}:is(.fill-btn,.btn,.btn-dark)::before{transition:none}.open-card[data-card-in],.card-modal,.rise,.hero-zoom,.spin-slow,.scroll-dot{animation:none}}

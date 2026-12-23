@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
 import { IoChatbubbleEllipsesOutline, IoClose } from 'react-icons/io5';
 import { contact, mail, social } from '@/lib/data';
@@ -64,6 +64,12 @@ export default function FloatingContactLinks() {
   const [closingIndices, setClosingIndices] = useState([]);
   const [dustByIndex, setDustByIndex] = useState({});
   const timersRef = useRef([]);
+
+  // Start open: the links slide in just after the page loads and stay out until the visitor closes them.
+  useEffect(() => {
+    const t = setTimeout(() => setIsOpen(true), 400);
+    return () => clearTimeout(t);
+  }, []);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id));
@@ -162,7 +168,6 @@ export default function FloatingContactLinks() {
                 aria-label={label}
                 title={label}
                 href={href}
-                onClick={handleToggle}
                 tabIndex={isOpen && !isClosingSequence ? 0 : -1}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noreferrer' : undefined}

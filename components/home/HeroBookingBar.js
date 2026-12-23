@@ -128,7 +128,7 @@ export default function HeroBookingBar() {
 
       <button
         type="submit"
-        className="col-span-2 whitespace-nowrap rounded-full bg-[#173b29] px-5 py-3 text-sm font-semibold text-white transition hover:bg-pine md:ml-2 md:shrink-0 md:px-6"
+        className="col-span-2 whitespace-nowrap fill-btn rounded-full bg-[#173b29] px-5 py-3 text-sm font-semibold text-white [--fill:var(--color-gold)] hover:text-night md:ml-2 md:shrink-0 md:px-6"
       >
         Book Your Stay
       </button>
