@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { ArrowDown, MessageCircle, Phone } from 'lucide-react';
 import { contact, roomTypes } from '@/lib/data';
 import { Ridges } from '../about/Decor';
+import FaqItem, { FaqGroup } from './FaqItem';
 
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
 const whatsapp = `https://wa.me/${contact.tel.replace(/\D/g, '')}`;
@@ -87,7 +88,7 @@ export function FaqHero() {
   );
 }
 
-/* 2. The questions: a numbered pill overlapping a frosted answer card, over soft arcs. */
+/* 2. The questions: a numbered pill; clicking it opens a frosted answer card beneath it. */
 export function FaqList() {
   return (
     <section id="questions" aria-labelledby="faq-title" className="relative isolate scroll-mt-20 overflow-hidden bg-[#eef1ea] py-20 md:py-28">
@@ -106,18 +107,11 @@ export function FaqList() {
           <h2 id="faq-title" className="mt-4 font-display text-5xl font-medium leading-[1.05] text-night md:text-6xl">Good to know before you go</h2>
         </div>
 
-        <ol className="mt-16 max-w-4xl space-y-14 md:space-y-16">
+        <FaqGroup className="mt-16 max-w-4xl space-y-6">
           {faqs.map(({ q, a }, i) => (
-            <li key={q} className="relative">
-              <h3 className="relative z-10 w-fit max-w-[92%] rounded-2xl border border-gold/50 bg-linear-to-r from-pine to-night px-6 py-4 font-body text-lg font-semibold text-white shadow-xl shadow-pine/30 md:text-xl">
-                {i + 1}. {q}
-              </h3>
-              <div className="-mt-5 ml-6 rounded-3xl border border-pine/15 bg-white/75 px-6 pb-7 pt-10 text-lg leading-8 text-pine/85 shadow-lg shadow-pine/10 backdrop-blur-md sm:ml-16 md:ml-40 md:px-8">
-                {a}
-              </div>
-            </li>
+            <FaqItem key={q} number={i + 1} question={q}>{a}</FaqItem>
           ))}
-        </ol>
+        </FaqGroup>
 
         <div className="mt-16 flex flex-wrap items-center gap-4 rounded-3xl bg-pine px-7 py-6 text-white md:max-w-4xl">
           <p className="mr-auto text-lg">Didn&apos;t find your answer?</p>
