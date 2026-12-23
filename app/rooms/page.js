@@ -1,6 +1,7 @@
 import Header from '@/components/ui/Header';
 import Footer from '@/components/ui/Footer';
 import RateCard from './RateCard';
+import RoomsHero from './RoomsHero';
 
 export const metadata = {
   title: 'Room Rates | The Uttrayan, Chakrata',
@@ -13,7 +14,8 @@ export default function RoomsPage() {
     <>
       <Header />
       <main>
-        <RateCard />
+        <RoomsHero />
+        <div id="room-list" className="scroll-mt-24"><RateCard /></div>
       </main>
       <Footer />
     </>

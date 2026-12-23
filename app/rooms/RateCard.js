@@ -56,19 +56,7 @@ function Amenity({ icon: Icon, label, light }) {
 
 export default function RateCard() {
   return (
-    <section className="relative isolate overflow-hidden bg-night pt-36 text-white md:pt-44">
-      {/* Faded room photo behind the title, like the top of a printed rate card */}
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[46rem]">
-        <Image src="/images/room-deluxe.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-35" />
-        <div className="absolute inset-0 bg-linear-to-b from-night/40 via-night/70 to-night" />
-      </div>
-
-      <header className="mx-auto max-w-6xl px-5 pb-14 text-center">
-        <h1 className="mt-6 font-display text-[clamp(3.5rem,12vw,9rem)] font-medium uppercase leading-none tracking-[0.02em]">
-          Our Room
-        </h1>
-      </header>
-
+    <section aria-label="Room types and rates" className="relative isolate overflow-hidden bg-night text-white">
       {/* Rooms alternate between a white band and a green band, starting with white */}
       {roomTypes.map((room, i) => {
         const flip = i % 2 === 1;
