@@ -84,11 +84,12 @@ export default function Header() {
 
           <hr className="my-8 border-pine/15" />
 
-          <nav className="flex flex-col">
+          {/* Two columns: the first four links down the left, the rest down the right */}
+          <nav className="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
             {links.map(([n, id], i) => (
               <a key={id} href={`#${id}`} onClick={closeMenu}
                 style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
-                className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
+                className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
               </a>
             ))}
