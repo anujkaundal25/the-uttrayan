@@ -6,26 +6,43 @@ import { stopScroll, startScroll } from '@/lib/lenis';
 
 // Every photo on the site, grouped so visitors can filter by what they want to see.
 const photos = [
-  { src: '/gallery/9.webp', alt: 'Sunset over the Himalayan ridges', group: 'Views', tall: true },
+  { src: '/gallery/9.webp', alt: 'Sunset over the Himalayan ridges', group: 'Views' },
   { src: '/images/room-deluxe.jpg', alt: 'Deluxe Room with a balcony door', group: 'Rooms' },
   { src: '/gallery/1.webp', alt: 'Warmly lit restaurant dining room', group: 'Dining and lounge' },
   { src: '/images/about-main.jpg', alt: 'Balcony with seating facing the hills', group: 'Views' },
-  { src: '/gallery/5.webp', alt: 'Guest room with a king bed', group: 'Rooms', tall: true },
+  { src: '/gallery/5.webp', alt: 'Guest room with a king bed', group: 'Rooms' },
   { src: '/gallery/3.webp', alt: 'Lounge with a bar, billiards table and seating', group: 'Dining and lounge' },
-  { src: '/images/room-suite.jpg', alt: 'Suite with a tall gabled window', group: 'Rooms', tall: true },
+  { src: '/images/room-suite.jpg', alt: 'Suite with a tall gabled window', group: 'Rooms' },
   { src: '/gallery/10.webp', alt: 'Flower-decorated venue ready for a celebration', group: 'Celebrations' },
   { src: '/images/terrace.jpg', alt: 'Open-air terrace in front of the ridgelines', group: 'Views' },
   { src: '/gallery/6.webp', alt: 'Private bathtub in a marble bathroom', group: 'Rooms' },
   { src: '/gallery/2.webp', alt: 'Spacious restaurant with wooden ceilings', group: 'Dining and lounge' },
   { src: '/images/room-family.jpg', alt: 'Attic family room under a timber roof', group: 'Rooms' },
   { src: '/images/hero-banner.jpg', alt: 'The Uttrayan building and entrance', group: 'Views' },
-  { src: '/gallery/8.webp', alt: 'Stone feature wall in the restaurant', group: 'Dining and lounge', tall: true },
+  { src: '/gallery/8.webp', alt: 'Stone feature wall in the restaurant', group: 'Dining and lounge' },
   { src: '/images/weddings.webp', alt: 'Wedding celebration venue', group: 'Celebrations' },
   { src: '/gallery/7.webp', alt: 'Restaurant seating beneath warm pendant lights', group: 'Dining and lounge' },
   { src: '/images/about-secondary.jpg', alt: 'Balcony table looking out over the valley', group: 'Views' },
   { src: '/images/sports.webp', alt: 'Pool table in the games lounge', group: 'Dining and lounge' },
 ];
 const groups = ['All', ...new Set(photos.map((p) => p.group))];
+
+// Grid cell for photo i of n. Full blocks of five: one large 2x2 square plus four small squares,
+// the large photo on the left, then the right, and so on. A last block with fewer photos is
+// laid out to fill its row without gaps.
+function cellClass(i, n) {
+  const start = i - (i % 5);          // first photo of this block
+  const inBlock = Math.min(5, n - start);
+  const k = i - start;                // position inside the block
+  if (inBlock === 5) {
+    if (k > 0) return 'aspect-square';
+    return `aspect-square col-span-2 row-span-2 ${start % 10 === 5 ? 'md:col-start-3' : ''}`;
+  }
+  if (inBlock === 4) return 'aspect-square';                                   // one row of four
+  if (inBlock === 3) return k === 0 ? 'col-span-2 aspect-[2/1] md:aspect-auto' : 'aspect-square'; // wide + two small
+  if (inBlock === 2) return 'col-span-2 aspect-[2/1]';                         // two wide halves
+  return 'col-span-2 aspect-[2/1] md:col-span-4 md:aspect-[4/1]';              // one full-width photo
+}
 
 export default function PhotoGrid() {
   const [group, setGroup] = useState('All');
@@ -57,7 +74,7 @@ export default function PhotoGrid() {
     <section aria-labelledby="photos-title" className="sec bg-mist">
       <div className="wrap">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-8">
-          <h2 id="photos-title" className="h2">The hotel in pictures</h2>
+          <h2 id="photos-title" className="h2 scroll-mt-32">The hotel in pictures</h2>
           <div role="group" aria-label="Show photos of" className="flex flex-wrap gap-2">
             {groups.map((g) => (
               <button
@@ -73,23 +90,28 @@ export default function PhotoGrid() {
           </div>
         </div>
 
-        <ul key={group} className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-          {shown.map((p, i) => (
-            <li key={p.src} className="rise mb-5 break-inside-avoid [animation-duration:.7s]" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-              <button
-                type="button"
-                onClick={() => setOpen(i)}
-                className="group relative block w-full overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
-              >
-                <span className={`relative block ${p.tall ? 'aspect-[3/4]' : 'aspect-[4/3]'}`}>
-                  <Image src={p.src} alt={p.alt} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                </span>
-                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-night/80 to-transparent p-5 text-left text-sm text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
-                  {p.alt}
-                </span>
-              </button>
-            </li>
-          ))}
+        {/* Blocks of five: one large square and four small ones beside it, the large photo switching sides each block */}
+        <ul key={group} className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {shown.map((p, i) => {
+            const cell = cellClass(i, shown.length);
+            return (
+              <li key={p.src} style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}
+                className={`rise [animation-duration:.7s] ${cell}`}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(i)}
+                  className="group relative block size-full overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  <Image src={p.src} alt={p.alt} fill
+                    sizes={cell.includes('col-span') ? '(min-width:768px) 50vw, 100vw' : '(min-width:768px) 25vw, 50vw'}
+                    className="object-cover transition duration-700 group-hover:scale-105" />
+                  <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-night/80 to-transparent p-4 text-left text-sm text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {p.alt}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 

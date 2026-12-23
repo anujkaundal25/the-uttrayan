@@ -1,6 +1,6 @@
 import Header from '@/components/ui/Header';
 import Footer from '@/components/ui/Footer';
-import { StoryHero, QuietHouse, NumbersBar, CareAbout, PlanYourStay, GuestStories, BookToday } from './Sections';
+import { AboutHero, StoryFounder, RoomsAccommodation, ServicesExperiences, Hospitality } from './Sections';
 
 export const metadata = {
   title: 'About | The Uttrayan, Chakrata',
@@ -12,13 +12,11 @@ export default function AboutPage() {
     <>
       <Header />
       <main>
-        <StoryHero />
-        <QuietHouse />
-        <NumbersBar />
-        <CareAbout />
-        <PlanYourStay />
-        <GuestStories />
-        <BookToday />
+        <AboutHero />
+        <StoryFounder />
+        <RoomsAccommodation />
+        <ServicesExperiences />
+        <Hospitality />
       </main>
       <Footer />
     </>

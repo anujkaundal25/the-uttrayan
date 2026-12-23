@@ -1,68 +1,39 @@
-import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { contact, mail } from '@/lib/data';
 
-const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
-const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(contact.address)}&z=13&output=embed`;
+export const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
 
-const ways = [
-  [Phone, 'Call the front desk', contact.phone, `tel:${contact.tel}`],
-  [MessageCircle, 'Message us on WhatsApp', contact.phone, `https://wa.me/${contact.tel.replace(/\D/g, '')}`],
-  [Mail, 'Email us', contact.email, mail('Enquiry')],
+const cards = [
+  { icon: Phone, title: contact.phone, text: 'Call or WhatsApp the front desk about rooms, dates, events or getting here.', link: 'Call now', href: `tel:${contact.tel}` },
+  { icon: Mail, title: contact.email, text: 'Write to us with your dates and the room you like, and we will reply with availability.', link: 'Send an email', href: mail('Enquiry'), featured: true },
+  { icon: MapPin, title: 'Purodi New, Chakrata', text: contact.address, link: 'Get directions', href: directions, external: true },
 ];
 
-// Ways to reach the hotel, beside a map of where it is.
+// Three ways to reach the hotel: phone, email (highlighted) and location.
 export default function ContactDetails() {
   return (
-    <section aria-labelledby="reach-title" className="sec bg-mist">
-      <div className="wrap grid gap-14 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
-        <div>
-          <h2 id="reach-title" className="h2">Talk to us</h2>
-          <p className="mt-5 max-w-md text-lg leading-8 text-pine/70">
-            Questions about rooms, dates, events or getting here? We usually reply the same day.
-          </p>
-
-          <ul className="mt-10 border-t border-pine/15">
-            {ways.map(([Icon, label, value, href]) => (
-              <li key={label} className="border-b border-pine/15">
-                <a
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noreferrer' : undefined}
-                  className="group flex items-center gap-5 py-6"
-                >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-dark/30 text-gold-dark transition group-hover:border-gold group-hover:bg-gold group-hover:text-night">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm text-pine/60">{label}</span>
-                    <span className="block break-all text-lg text-pine transition group-hover:text-gold-dark">{value}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <address className="mt-10 flex gap-4 not-italic leading-7 text-pine">
-            <MapPin className="mt-1 size-5 shrink-0 text-gold-dark" aria-hidden />
-            <span>
-              {contact.address}
-              <a href={directions} target="_blank" rel="noreferrer" className="mt-2 block text-pine underline decoration-pine/30 underline-offset-4 hover:text-gold-dark">
-                Get directions
-              </a>
+    <section aria-label="Ways to reach us" className="bg-mist pb-10 pt-24 md:pt-28">
+      <ul className="wrap grid gap-14 md:grid-cols-3 md:gap-8">
+        {cards.map(({ icon: Icon, title, text, link, href, external, featured }) => (
+          <li key={link}
+            className={`relative flex flex-col rounded-[1.75rem] border-2 border-dashed px-7 pb-7 pt-12 transition duration-300 hover:-translate-y-1 ${
+              featured ? 'border-gold/60 bg-pine text-white shadow-xl shadow-pine/25' : 'border-pine/35 bg-[#f6f0e4] text-pine'
+            }`}>
+            <span className={`absolute -top-8 left-7 grid size-16 place-items-center rounded-full border-4 border-mist shadow-md ${featured ? 'bg-gold text-night' : 'bg-pine text-gold'}`}>
+              <Icon className="size-6" strokeWidth={1.7} aria-hidden />
             </span>
-          </address>
-        </div>
-
-        <div className="relative min-h-[24rem] overflow-hidden rounded-t-[12rem] rounded-b-3xl bg-pine/10 lg:min-h-0">
-          <iframe
-            title="Map showing The Uttrayan in Purodi New, Chakrata"
-            src={mapEmbed}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="absolute inset-0 size-full border-0 grayscale-[35%]"
-          />
-        </div>
-      </div>
+            <h2 className="break-words font-heading text-2xl">{title}</h2>
+            <p className={`mt-3 grow leading-7 ${featured ? 'text-white/80' : 'text-pine/70'}`}>{text}</p>
+            <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}
+              className={`group mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold ${featured ? 'text-gold' : 'text-pine hover:text-gold-dark'}`}>
+              <span className={`grid size-6 place-items-center rounded-full ${featured ? 'bg-gold text-night' : 'bg-pine text-white'}`}>
+                <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" aria-hidden />
+              </span>
+              {link}
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

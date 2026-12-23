@@ -1,35 +1,46 @@
 import Image from 'next/image';
-import {
-  BedDouble, BedSingle, Mountain, Tv, Refrigerator, Bath, Layers, DoorOpen, Sofa, Maximize, Lock, Fence, Users, Check,
-} from 'lucide-react';
-import { roomTypes, rate } from '@/lib/data';
+import { ArrowRight } from 'lucide-react';
+import { roomTypes, rate, roomHref } from '@/lib/data';
+import { iconFor } from './roomIcons';
 
-// Pick an icon for a feature from the words in it.
-const iconRules = [
-  [/jacuzzi|bathroom/i, Bath], [/tv/i, Tv], [/fridge/i, Refrigerator], [/bunk|individual/i, BedSingle],
-  [/bed/i, BedDouble], [/balcony/i, Fence], [/view/i, Mountain], [/level|villa|decker/i, Layers],
-  [/connect|door/i, DoorOpen], [/sitting/i, Sofa], [/spacious|separate/i, Maximize], [/privacy/i, Lock],
-  [/room/i, Users],
-];
-const iconFor = (text) => iconRules.find(([re]) => re.test(text))?.[1] ?? Check;
-
-// Three photos in white-framed diamonds, overlapping: a large one, then two smaller ones.
-function DiamondTrio({ photos, name, flip, light }) {
-  const sizes = ['size-40 sm:size-52 lg:size-56', 'size-32 sm:size-40 lg:size-44', 'size-28 sm:size-32 lg:size-36'];
+// Art-deco corner (green on white bands, white on green bands): two parallel lines meeting at the corner, with a small stepped square inside.
+// Drawn for the top-left corner; the other corners are mirrored copies.
+function Corner({ className, light }) {
   return (
-    <div className={`flex items-center ${flip ? 'flex-row-reverse' : ''}`}>
-      {photos.map((src, i) => (
-        <div
-          key={src + i}
-          // Stacked largest-on-top; hovering any photo lifts it to the front and enlarges it slightly.
-          className={`relative shrink-0 rotate-45 overflow-hidden rounded-[1.6rem] border-[5px] border-white shadow-2xl transition-[scale,box-shadow] duration-500 ease-out hover:z-10 hover:scale-110 ${light ? 'shadow-night/30' : 'shadow-black/50'} ${sizes[i]} ${['z-[3]', 'z-[2]', 'z-[1]'][i]} ${i ? (flip ? '-mr-10 sm:-mr-12' : '-ml-10 sm:-ml-12') : ''}`}
-        >
-          {/* Counter-rotate and enlarge the photo so it fills the diamond upright */}
-          <div className="absolute inset-[-22%] -rotate-45">
-            <Image src={src} alt={i === 0 ? name : ''} fill sizes="320px" className="object-cover" />
-          </div>
-        </div>
-      ))}
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden
+      className={`pointer-events-none absolute size-14 sm:size-16 ${light ? 'text-pine' : 'text-white'} ${className}`}>
+      <path d="M2 62V2h60" />
+      <path d="M8 62V8h54" />
+      <path d="M14 14h8v8h-8z" />
+      <path d="M2 30h6M30 2v6" />
+    </svg>
+  );
+}
+
+// One room photo framed by gold corners: price on the top edge, Book now on the bottom edge.
+function RoomPhoto({ room, light }) {
+  return (
+    <div className="relative w-full max-w-lg p-4 sm:p-5">
+      <Corner light={light} className="left-0 top-0" />
+      <Corner light={light} className="right-0 top-0 -scale-x-100" />
+      <Corner light={light} className="bottom-0 left-0 -scale-y-100" />
+      <Corner light={light} className="bottom-0 right-0 -scale-100" />
+
+      <div className={`group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-xl ${light ? 'shadow-night/20' : 'shadow-black/40'}`}>
+        <Image src={room.img} alt={room.name} fill sizes="(min-width:768px) 32rem, 92vw" className="object-cover transition duration-700 group-hover:scale-105" />
+      </div>
+
+      <p className="absolute left-1/2 top-4 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-gold-dark/70 bg-[#fbf7ee] px-5 py-2 text-lg text-night shadow-md sm:top-5">
+        {rate(room.price)}
+      </p>
+      {/* Opens the booking form on the contact page with this room already chosen */}
+      {/* Wrapper does the positioning: .fill-btn sets position: relative on the link itself */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 translate-y-1/2 sm:bottom-5">
+        <a href={`/contact?room=${encodeURIComponent(room.name)}#book`}
+          className="fill-btn inline-block whitespace-nowrap rounded-full border-2 border-night bg-gold px-7 py-2.5 font-semibold text-night shadow-lg [--fill:white]">
+          Book now
+        </a>
+      </div>
     </div>
   );
 }
@@ -80,23 +91,16 @@ export default function RateCard() {
                 <ul className="mt-7 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
                   {amenities.map((label) => <Amenity key={label} icon={iconFor(label)} label={label} light={light} />)}
                 </ul>
+                {/* Opens this room's own page: photos, everything it includes, and booking */}
+                <a href={roomHref(room)}
+                  className={`fill-btn mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold ${light ? 'bg-pine text-white [--fill:var(--color-gold)] hover:text-night' : 'bg-gold text-night [--fill:white]'}`}>
+                  View room details <ArrowRight className="size-4" aria-hidden />
+                </a>
               </div>
 
-              {/* Photos and price */}
-              <div className={`flex flex-col ${flip ? 'items-start' : 'items-end'} max-md:items-center`}>
-                <div className="py-8">
-                  <DiamondTrio photos={[room.img, ...room.more]} name={room.name} flip={flip} light={light} />
-                </div>
-                <div className={`mt-4 flex flex-wrap items-center gap-5 ${flip ? '' : 'flex-row-reverse'} max-md:justify-center`}>
-                  <p className="font-heading text-2xl tracking-wide">{rate(room.price)}</p>
-                  {/* Opens the booking form on the contact page with this room already chosen */}
-                  <a
-                    href={`/contact?room=${encodeURIComponent(room.name)}#book`}
-                    className={`fill-btn rounded-full border px-5 py-2 text-sm ${light ? 'border-pine text-pine [--fill:var(--color-pine)] hover:text-gold' : 'border-gold text-gold [--fill:var(--color-gold)] hover:text-night'}`}
-                  >
-                    Book this room
-                  </a>
-                </div>
+              {/* Photo with price and Book now */}
+              <div className={`flex ${flip ? 'md:justify-start' : 'md:justify-end'} justify-center px-3 pb-8 pt-4`}>
+                <RoomPhoto room={room} light={light} />
               </div>
             </div>
           </article>

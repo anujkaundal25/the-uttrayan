@@ -1,12 +1,23 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Phone } from 'lucide-react';
+import { Clock, X } from 'lucide-react';
 import { roomTypes, contact, mail } from '@/lib/data';
 import { PICK_ROOM_EVENT } from '@/lib/pickRoom';
 
-const field =
-  'mt-2 w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold focus:outline-none [color-scheme:dark]';
+const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(contact.address)}&z=13&output=embed`;
 
+// HOURS: placeholder times, replace with the hotel's real ones. closed: true shows a cross instead of a clock.
+const hours = [
+  { label: 'Front desk: open every day, 24 hours' },
+  { label: 'Check-in: from 12:00 PM' },
+  { label: 'Check-out: by 11:00 AM' },
+];
+
+const field =
+  'mt-2 w-full rounded-xl border border-dashed border-pine/40 bg-[#f6f0e4] px-4 py-3 text-pine placeholder:text-pine/40 focus:border-solid focus:border-pine focus:outline-none';
+const label = 'block text-sm font-semibold text-pine';
+
+// Working hours and map on the left; the "Get in touch" form (also the booking request) on the right.
 export default function BookingRequest() {
   const [room, setRoom] = useState('');
   const [today, setToday] = useState('');
@@ -26,74 +37,86 @@ export default function BookingRequest() {
     const d = new FormData(e.currentTarget);
     const body = [
       `Name: ${d.get('name')}`,
+      `Email: ${d.get('email')}`,
       `Room: ${d.get('room') || 'Not sure yet'}`,
-      `Check in: ${d.get('in')}`,
-      `Check out: ${d.get('out')}`,
-      `Guests: ${d.get('guests')}`,
-      d.get('note') ? `\n${d.get('note')}` : '',
-    ].join('\n');
-    window.location.href = mail(`Booking request: ${d.get('room') || 'a room'}`, body);
+      d.get('in') ? `Check in: ${d.get('in')}` : '',
+      d.get('out') ? `Check out: ${d.get('out')}` : '',
+      d.get('message') ? `\n${d.get('message')}` : '',
+    ].filter(Boolean).join('\n');
+    window.location.href = mail(d.get('room') ? `Booking request: ${d.get('room')}` : 'Enquiry from the website', body);
   };
 
   return (
-    <section id="book" aria-labelledby="book-title" className="sec bg-night text-white">
-      <div className="wrap grid gap-14 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
+    <section aria-label="Working hours, location and contact form" className="bg-mist pb-24 pt-14 md:pb-32">
+      <div className="wrap grid gap-14 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 id="book-title" className="text-4xl leading-[1.05] md:text-6xl">Tell us your dates</h2>
-          <p className="mt-6 max-w-md text-lg leading-8 text-white/70">
-            Send your dates and the room you like, and the front desk will reply with availability and the best
-            rate for your stay.
+          <h2 className="font-heading text-3xl text-pine">Our working time</h2>
+          <p className="mt-4 max-w-md leading-7 text-pine/70">
+            We are here every day of the year. Call, write or drop in, and we will help with anything you need.
           </p>
-          <a href={`tel:${contact.tel}`} className="mt-10 inline-flex items-center gap-4 transition hover:text-gold">
-            <span className="grid size-12 place-items-center rounded-full border border-gold/50 text-gold"><Phone className="size-5" aria-hidden /></span>
-            <span>
-              <span className="block text-sm text-white/60">Prefer to talk?</span>
-              <span className="text-xl">{contact.phone}</span>
-            </span>
-          </a>
+          <ul className="mt-6 space-y-3">
+            {hours.map(({ label: l, closed }) => (
+              <li key={l} className="flex items-center gap-3 text-pine">
+                {closed ? <X className="size-5 text-pine" aria-hidden /> : <Clock className="size-5 text-gold-dark" aria-hidden />}
+                {l}
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mt-12 font-heading text-3xl text-pine">Location :</h2>
+          <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-[1.75rem] border-2 border-dashed border-pine/35 bg-pine/10 sm:aspect-[16/10]">
+            <iframe
+              title="Map showing The Uttrayan in Purodi New, Chakrata"
+              src={mapEmbed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="absolute inset-0 size-full border-0"
+            />
+          </div>
         </div>
 
-        <form onSubmit={send} className="grid gap-5 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 sm:grid-cols-2 sm:p-10">
-          <label className="text-sm text-white/70 sm:col-span-2">
-            Your name
-            <input name="name" required autoComplete="name" className={field} />
-          </label>
-          <label className="text-sm text-white/70 sm:col-span-2">
-            Room
-            <select name="room" value={room} onChange={(e) => setRoom(e.target.value)} className={`${field} [&>option]:text-night`}>
-              <option value="">Not sure yet, please suggest one</option>
-              {roomTypes.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
-            </select>
-          </label>
-          <label className="text-sm text-white/70">
-            Check in
-            <input name="in" type="date" required min={today} className={field} />
-          </label>
-          <label className="text-sm text-white/70">
-            Check out
-            <input name="out" type="date" required min={today} className={field} />
-          </label>
-          <label className="text-sm text-white/70 sm:col-span-2">
-            Guests
-            <select name="guests" defaultValue="2 adults" className={`${field} [&>option]:text-night`}>
-              {['1 adult', '2 adults', '2 adults, 1 child', '3 adults', '2 adults, 2 children', 'More than 4 guests'].map((g) => (
-                <option key={g}>{g}</option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm text-white/70 sm:col-span-2">
-            Anything we should know? <span className="text-white/40">(optional)</span>
-            <textarea name="note" rows={3} className={`${field} resize-none`} />
-          </label>
-          <div className="sm:col-span-2">
-            <button type="submit" className="fill-btn w-full rounded-full bg-gold px-8 py-4 font-semibold text-night [--fill:white] sm:w-auto">
-              Email my booking request
-            </button>
-            <p className="mt-4 text-sm leading-6 text-white/50">
-              This opens your email app with the details filled in. Your stay is confirmed once the hotel replies.
-            </p>
-          </div>
-        </form>
+        <div id="book" className="scroll-mt-28">
+          {/* <span className="inline-block rounded-full border border-pine px-5 py-1.5 text-sm text-pine">Contact us</span> */}
+          <h2 className="mt-4 font-heading text-5xl text-pine md:text-6xl">Get in touch !</h2>
+
+          <form onSubmit={send} className="mt-8 grid gap-5 rounded-[1.75rem] bg-white p-6 shadow-2xl shadow-pine/15 sm:grid-cols-2 sm:p-8">
+            <label className={`${label} sm:col-span-2`}>
+              Email
+              <input name="email" type="email" required autoComplete="email" placeholder="Email" className={field} />
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              Name
+              <input name="name" required autoComplete="name" placeholder="Name" className={field} />
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              Room <span className="font-normal text-pine/50">(optional)</span>
+              <select name="room" value={room} onChange={(e) => setRoom(e.target.value)} className={field}>
+                <option value="">Not sure yet, please suggest one</option>
+                {roomTypes.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+              </select>
+            </label>
+            <label className={label}>
+              Check in <span className="font-normal text-pine/50">(optional)</span>
+              <input name="in" type="date" min={today} className={field} />
+            </label>
+            <label className={label}>
+              Check out <span className="font-normal text-pine/50">(optional)</span>
+              <input name="out" type="date" min={today} className={field} />
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              Message
+              <textarea name="message" rows={5} placeholder="Message" className={`${field} resize-y`} />
+            </label>
+            <div className="sm:col-span-2">
+              <button type="submit" className="fill-btn rounded-full bg-pine px-8 py-3.5 font-semibold text-white [--fill:var(--color-gold)] hover:text-night">
+                Submit
+              </button>
+              <p className="mt-3 text-sm leading-6 text-pine/55">
+                This opens your email app with your details filled in. Your stay is confirmed once the hotel replies.
+              </p>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import Header from '@/components/ui/Header';
 import Footer from '@/components/ui/Footer';
-import PageHero from '@/components/ui/PageHero';
+import GalleryHero from './GalleryHero';
 import PhotoGrid from './PhotoGrid';
 import ContactCTA from '@/components/home/ContactCTA';
 
@@ -14,14 +14,7 @@ export default function GalleryPage() {
     <>
       <Header />
       <main>
-        <PageHero
-          short
-          image="/gallery/10.webp"
-          alt="Flower-decorated venue lit up at dusk"
-          crumb="Gallery"
-          title={['Moments', 'to remember']}
-          intro="Rooms, dining, celebrations and the views from the hill. Choose any photo to see it larger."
-        />
+        <GalleryHero />
         <PhotoGrid />
         <ContactCTA />
       </main>

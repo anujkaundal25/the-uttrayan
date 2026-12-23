@@ -20,11 +20,11 @@ export default function ContactPage() {
           alt="Open-air terrace in front of the ridgelines"
           crumb="Contact"
           title={['Plan your', 'stay with us']}
-          intro="Call, message or email the front desk, or send your dates below and we will reply with availability."
+          intro="Call, message or email the front desk, or send us a note below and we will reply the same day."
           actions={
             <div className="flex flex-wrap items-center gap-4">
               <a href="#book" className="fill-btn rounded-full bg-gold px-8 py-4 font-semibold text-night [--fill:white]">
-                Send your dates
+                Get in touch
               </a>
             </div>
           }
