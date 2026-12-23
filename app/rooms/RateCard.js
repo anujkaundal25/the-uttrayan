@@ -1,6 +1,17 @@
 import Image from 'next/image';
-import { Users, Mountain, Tv, Refrigerator } from 'lucide-react';
+import {
+  BedDouble, BedSingle, Mountain, Tv, Refrigerator, Bath, Layers, DoorOpen, Sofa, Maximize, Lock, Fence, Users, Check,
+} from 'lucide-react';
 import { roomTypes, rate } from '@/lib/data';
+
+// Pick an icon for a feature from the words in it.
+const iconRules = [
+  [/jacuzzi|bathroom/i, Bath], [/tv/i, Tv], [/fridge/i, Refrigerator], [/bunk|individual/i, BedSingle],
+  [/bed/i, BedDouble], [/balcony/i, Fence], [/view/i, Mountain], [/level|villa|decker/i, Layers],
+  [/connect|door/i, DoorOpen], [/sitting/i, Sofa], [/spacious|separate/i, Maximize], [/privacy/i, Lock],
+  [/room/i, Users],
+];
+const iconFor = (text) => iconRules.find(([re]) => re.test(text))?.[1] ?? Check;
 
 // Three photos in white-framed diamonds, overlapping: a large one, then two smaller ones.
 function DiamondTrio({ photos, name, flip, light }) {
@@ -10,8 +21,8 @@ function DiamondTrio({ photos, name, flip, light }) {
       {photos.map((src, i) => (
         <div
           key={src + i}
-          className={`relative shrink-0 rotate-45 overflow-hidden rounded-[1.6rem] border-[5px] border-white shadow-2xl ${light ? 'shadow-night/30' : 'shadow-black/50'} ${sizes[i]} ${i ? (flip ? '-mr-10 sm:-mr-12' : '-ml-10 sm:-ml-12') : ''}`}
-          style={{ zIndex: 3 - i }}
+          // Stacked largest-on-top; hovering any photo lifts it to the front and enlarges it slightly.
+          className={`relative shrink-0 rotate-45 overflow-hidden rounded-[1.6rem] border-[5px] border-white shadow-2xl transition-[scale,box-shadow] duration-500 ease-out hover:z-10 hover:scale-110 ${light ? 'shadow-night/30' : 'shadow-black/50'} ${sizes[i]} ${['z-[3]', 'z-[2]', 'z-[1]'][i]} ${i ? (flip ? '-mr-10 sm:-mr-12' : '-ml-10 sm:-ml-12') : ''}`}
         >
           {/* Counter-rotate and enlarge the photo so it fills the diamond upright */}
           <div className="absolute inset-[-22%] -rotate-45">
@@ -51,12 +62,8 @@ export default function RateCard() {
       {roomTypes.map((room, i) => {
         const flip = i % 2 === 1;
         const light = !flip; // first room on white, then green, alternating
-        const amenities = [
-          [Users, `Up to ${room.guests} guests`],
-          [Mountain, room.view],
-          [Tv, 'Smart TV'],
-          [Refrigerator, 'Mini-fridge'],
-        ];
+        const ideal = room.features.at(-1); // "Ideal for ..." is the description
+        const amenities = room.features.slice(0, -1);
         return (
           <article
             key={room.name}
@@ -69,9 +76,9 @@ export default function RateCard() {
                 <h2 className="font-display text-4xl font-medium uppercase leading-tight tracking-[0.03em] md:text-5xl">
                   {room.name}
                 </h2>
-                <p className={`mt-4 max-w-md text-lg leading-7 ${light ? 'text-pine/80' : 'text-white/85'}`}>{room.text}</p>
-                <ul className="mt-7 grid max-w-md grid-cols-4 gap-3">
-                  {amenities.map(([icon, label]) => <Amenity key={label} icon={icon} label={label} light={light} />)}
+                <p className={`mt-4 max-w-md text-lg leading-7 ${light ? 'text-pine/80' : 'text-white/85'}`}>{ideal}</p>
+                <ul className="mt-7 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
+                  {amenities.map((label) => <Amenity key={label} icon={iconFor(label)} label={label} light={light} />)}
                 </ul>
               </div>
 
