@@ -130,7 +130,7 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <TextLink href="#facilities" className="mt-10">
+          <TextLink href="/facilities" className="mt-10">
             Explore the hotel
           </TextLink>
         </div>

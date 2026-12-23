@@ -142,7 +142,7 @@ export default function Facilities() {
 
           {/* CTA Pill Button */}
           <a
-            href="#services"
+            href="/services"
             className="group inline-flex w-fit items-center gap-3.5 rounded-full bg-[#0d241b] py-2 pl-6 pr-2 text-xs font-medium tracking-wide text-white shadow-sm transition duration-300 hover:bg-[#19382b] lg:mt-6"
           >
             <span>View All Services</span>

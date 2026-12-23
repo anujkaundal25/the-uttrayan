@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import { links, contact } from '@/lib/data';
+import { links, linkHref, contact } from '@/lib/data';
 import { startScroll, stopScroll } from '@/lib/lenis';
 
 export default function Header() {
@@ -32,6 +33,13 @@ export default function Header() {
   }, [open]);
 
   const tel = `tel:${contact.tel}`;
+  // Home and Rooms open their own pages; the other items jump to home page sections.
+  const pathname = usePathname();
+  const onHome = pathname === '/';
+  const to = (id) => linkHref(id, onHome);
+  // Book Now: the booking form on this page if it has one, otherwise the one on the contact page.
+  const hasForm = pathname === '/contact';
+  const bookHref = onHome ? '#contact' : hasForm ? '#book' : '/contact#book';
 
   return (
     <>
@@ -47,12 +55,12 @@ export default function Header() {
             <span>Menu</span>
           </button>
 
-          <a href="#home" className="justify-self-center" aria-label="The Uttrayan, back to top">
+          <a href="/" className="justify-self-center" aria-label="The Uttrayan home page">
             <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} priority
               className="h-auto w-24 object-contain transition-all duration-500 md:w-36" />
           </a>
 
-          <a href="#contact"
+          <a href={bookHref}
             className={`justify-self-end rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] fill-btn sm:px-6 sm:text-sm ${
               solid
                 ? 'bg-gold text-night [--fill:white]'
@@ -84,10 +92,10 @@ export default function Header() {
 
           <hr className="my-8 border-pine/15" />
 
-          {/* Two columns: the first four links down the left, the rest down the right */}
-          <nav className="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
+          {/* Two columns let every page and home-section link share the menu. */}
+          <nav className="grid grid-cols-2 gap-x-6">
             {links.map(([n, id], i) => (
-              <a key={id} href={`#${id}`} onClick={closeMenu}
+              <a key={id} href={to(id)} onClick={closeMenu}
                 style={{ transitionDelay: open ? `${150 + i * 50}ms` : '0ms' }}
                 className={`group flex items-center gap-3 py-3 text-sm uppercase tracking-[0.15em] sm:tracking-[0.25em] transition-all duration-500 hover:text-gold ${open ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />{n}
@@ -95,7 +103,7 @@ export default function Header() {
             ))}
           </nav>
 
-          <a href="#rooms" onClick={closeMenu} className="fill-btn mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night [--fill:var(--color-pine)] hover:text-gold">Book Now</a>
+          <a href={onHome ? '#rooms' : bookHref} onClick={closeMenu} className="fill-btn mt-8 rounded-full bg-gold px-7 py-3.5 text-center font-semibold text-night [--fill:var(--color-pine)] hover:text-gold">Book Now</a>
           {/* <a href={tel} className="mt-4 text-center text-sm tracking-widest text-pine/70 hover:text-gold">{contact.phone}</a> */}
         </div>
 

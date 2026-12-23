@@ -6,7 +6,7 @@ import { GoArrowUpRight } from 'react-icons/go';
 import Reveal from '@/components/ui/Reveal';
 import Modal from '@/components/ui/Modal';
 import SectionHeading, { TextLink } from '@/components/ui/SectionHeading';
-import { rooms, mail } from '@/lib/data';
+import { rooms, roomTypes, mail } from '@/lib/data';
 
 function Stars({ value = 5 }) {
   return (
@@ -36,7 +36,7 @@ export default function Rooms() {
   return (
     <section id="rooms" className="sec bg-cover bg-center" style={{ backgroundImage: 'url("/bg/2.webp")' }}>
       <Reveal className="wrap">
-        <SectionHeading eyebrow="Stay with us" title="Our finest rooms" action={<TextLink href="#contact">Ask about more rooms</TextLink>} />
+        <SectionHeading eyebrow="Stay with us" title="Our finest rooms" action={<TextLink href="/rooms">See all {roomTypes.length} room types</TextLink>} />
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {rooms.map((room) => (

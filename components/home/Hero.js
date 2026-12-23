@@ -14,7 +14,7 @@ export default function Hero() {
         className="absolute inset-0 h-full w-full object-cover object-center"
       >
         <source
-          src="https://res.cloudinary.com/vy0ccmly/video/upload/v1797936820/utt_h_khd8kz.mp4"
+          src="https://res.cloudinary.com/vy0ccmly/video/upload/v1798010787/Untitled_design_mplumk.mp4"
           type="video/mp4"
         />
       </video>

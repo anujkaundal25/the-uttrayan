@@ -5,45 +5,7 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { Eyebrow } from '@/components/ui/SectionHeading';
 import Reveal from '@/components/ui/Reveal';
-
-const services = [
-  {
-    title: 'Luxury Stay',
-    fullName: 'Luxury Accommodation & Private Villas',
-    image: '/images/room-deluxe.jpg',
-    alt: 'Warm, wood-lined guest room at The Uttrayan',
-  },
-  {
-    title: 'Paakuyi Dining',
-    fullName: 'Multi-Cuisine Restaurant & Paakuyi Bar',
-    image: '/images/restaurant.jpg',
-    alt: 'Restaurant dining room with warm wooden details',
-  },
-  {
-    title: 'Nature Experiences',
-    fullName: 'Adventure Activities & Nature Experiences',
-    image: '/images/about-secondary.jpg',
-    alt: 'Sunset over the mountain ranges near the hotel',
-  },
-  {
-    title: 'Outdoor Sitting',
-    fullName: 'Bonfire & Outdoor Sitting Experiences',
-    image: '/images/terrace.jpg',
-    alt: 'Outdoor sitting terrace overlooking the mountains',
-  },
-  {
-    title: 'Wedding Celebrations',
-    fullName: 'Destination Weddings & Event Celebrations',
-    image: '/images/weddings.webp',
-    alt: 'Wedding celebration venue at The Uttrayan',
-  },
-  {
-    title: 'Indoor Games',
-    fullName: 'Indoor Games & Recreational Activities',
-    image: '/images/sports.webp',
-    alt: 'Pool table in the indoor games lounge at The Uttrayan',
-  },
-];
+import { services } from '@/lib/data';
 
 const spreadConfig = [
   { y: 8, rotate: -1.6 },

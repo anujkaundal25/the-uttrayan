@@ -22,7 +22,7 @@ export default function Blog() {
             </h2>
           </div>
           <a
-            href="#rooms"
+            href="/rooms"
             className="group inline-flex shrink-0 items-center gap-2 rounded-md bg-gold px-6 py-3 text-xs font-semibold uppercase tracking-wide text-night transition-all duration-300 hover:bg-night hover:text-gold"
           >
             Booking today
