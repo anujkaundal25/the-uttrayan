@@ -63,13 +63,14 @@ export default function HeroTypingText() {
   return (
     <h1
       aria-label={`${welcome}. ${tagline}`}
-      className={`max-w-5xl text-4xl font-semibold leading-tight transition-opacity duration-700 sm:text-6xl md:text-7xl lg:text-8xl ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+      className={`font-semibold leading-tight transition-opacity duration-700 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
     >
       <span aria-hidden="true" className="block min-h-[1.2em] text-lg font-normal tracking-[0.16em] sm:text-2xl md:text-3xl lg:text-5xl">
         {typedWelcome}
         {isTyping && visibleCharacters <= welcome.length && <span className="ml-1 animate-pulse">|</span>}
       </span>
-      <span aria-hidden="true" className="mt-3 block min-h-[1.2em] text-gold">
+      {/* One line on every screen: the size scales with the screen width instead of wrapping */}
+      <span aria-hidden="true" className="mt-3 block min-h-[1.2em] whitespace-nowrap text-[clamp(1.5rem,7vw,6rem)] text-gold">
         {typedTagline}
         {isTyping && visibleCharacters > welcome.length && <span className="ml-1 animate-pulse">|</span>}
       </span>
