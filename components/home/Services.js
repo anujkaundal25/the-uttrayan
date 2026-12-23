@@ -26,10 +26,10 @@ const services = [
     alt: 'Sunset over the mountain ranges near the hotel',
   },
   {
-    title: 'Outdoor Dining',
-    fullName: 'Bonfire & Outdoor Dining Experiences',
+    title: 'Outdoor Sitting',
+    fullName: 'Bonfire & Outdoor Sitting Experiences',
     image: '/images/terrace.jpg',
-    alt: 'Outdoor dining terrace overlooking the mountains',
+    alt: 'Outdoor sitting terrace overlooking the mountains',
   },
   {
     title: 'Wedding Celebrations',
