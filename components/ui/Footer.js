@@ -2,8 +2,11 @@
 import Image from 'next/image';
 import { ArrowUp } from 'lucide-react';
 import Contours from './Contours';
-import { links, contact, mail, social } from '@/lib/data';
+import { pages, contact, mail, social } from '@/lib/data';
 import { lenisRef } from '@/lib/lenis';
+
+// Every page of the site, in menu order, for the footer's Explore list.
+const footerOrder = ['home', 'about', 'rooms', 'gallery', 'blog', 'contact'];
 
 const TOP_SCROLL_SECONDS = 2.5; // how long the glide back to the top takes
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -37,9 +40,9 @@ export default function Footer() {
           <nav aria-label="Footer navigation">
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Explore</h3>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {links.map(([name, id]) => (
+              {footerOrder.filter((id) => pages[id]).map((id) => [id, pages[id]]).map(([id, href]) => (
                 <li key={id}>
-                  <span className="text-white/75">{name}</span>
+                  <a href={href} className="capitalize text-white/75 transition hover:text-gold">{id}</a>
                 </li>
               ))}
             </ul>
