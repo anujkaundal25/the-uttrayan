@@ -1,9 +1,17 @@
 'use client';
 import Image from 'next/image';
 import { ArrowUp } from 'lucide-react';
+import { FaEnvelope, FaFacebookF, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaWhatsapp } from 'react-icons/fa';
 import Contours from './Contours';
-import { pages, contact, mail, social } from '@/lib/data';
+import { pages, contact, mail, social, serviceMenu } from '@/lib/data';
 import { lenisRef } from '@/lib/lenis';
+
+// Social icons in the footer's bottom line. (YouTube is left out until the hotel's channel link is set in lib/data.js.)
+const socials = [
+  { label: 'Facebook', href: social.facebook, Icon: FaFacebookF },
+  { label: 'Instagram', href: social.instagram, Icon: FaInstagram },
+  { label: 'WhatsApp', href: `https://wa.me/${contact.tel.replace(/\D/g, '')}`, Icon: FaWhatsapp },
+];
 
 // Every page of the site, in menu order, for the footer's Explore list.
 const footerOrder = ['home', 'about', 'rooms', 'gallery', 'blog', 'faq', 'contact'];
@@ -26,7 +34,7 @@ export default function Footer() {
       <Contours className="-right-20 top-0 h-72 w-2/3 text-gold/10" lines={8} />
 
       <div className="wrap relative pt-16 md:pt-20">
-        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-[1.25fr_0.8fr_0.8fr] md:gap-10">
+        <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.6fr_0.7fr_1fr] lg:gap-10">
           <div>
             <div className="mb-6">
               <Image src="/images/logo.png" alt="The Uttrayan" width={200} height={162} className="h-auto w-36 object-contain md:w-44" />
@@ -37,9 +45,9 @@ export default function Footer() {
             </p>
           </div>
 
-          <nav aria-label="Footer navigation">
+          <nav aria-label="Footer pages">
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Explore</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
+            <ul className="space-y-3">
               {footerOrder.filter((id) => pages[id]).map((id) => [id, pages[id]]).map(([id, href]) => (
                 <li key={id}>
                   <a href={href} className="capitalize text-white/75 transition hover:text-gold">{id === 'faq' ? 'FAQ' : id}</a>
@@ -48,12 +56,42 @@ export default function Footer() {
             </ul>
           </nav>
 
+          {/* The same services as the header's Services submenu, with the Events items listed under Events. */}
+          <nav aria-label="Footer services">
+            <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Services</h3>
+            <ul className="space-y-3">
+              {serviceMenu.map((item) => (
+                <li key={item.label}>
+                  <a href={`/services#${item.slug}`} className="text-white/75 transition hover:text-gold">{item.label}</a>
+                  {item.items && (
+                    <ul className="mt-3 space-y-2 border-l border-gold/40 pl-4">
+                      {item.items.map((sub) => (
+                        <li key={sub.label}>
+                          <a href={`/services#${sub.slug}`} className="text-sm text-white/60 transition hover:text-gold">{sub.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <div>
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Contact</h3>
-            <address className="not-italic leading-7 text-white/75">
-              {contact.address}<br />
-              <a href={tel} className="mt-3 block hover:text-gold">{contact.phone}</a>
-              <a href={mail('Enquiry')} className="block break-all hover:text-gold">{contact.email}</a>
+            <address className="space-y-4 not-italic leading-7 text-white/75">
+              <p className="flex gap-3">
+                <FaMapMarkerAlt className="mt-1.5 size-4 shrink-0 text-gold" aria-hidden />
+                <span>{contact.address}</span>
+              </p>
+              <a href={tel} className="flex items-center gap-3 transition hover:text-gold">
+                <FaPhoneAlt className="size-4 shrink-0 text-gold" aria-hidden />
+                {contact.phone}
+              </a>
+              <a href={mail('Enquiry')} className="flex items-center gap-3 break-all transition hover:text-gold">
+                <FaEnvelope className="size-4 shrink-0 text-gold" aria-hidden />
+                {contact.email}
+              </a>
             </address>
           </div>
         </div>
@@ -64,15 +102,25 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="grid items-center gap-4 border-t border-white/10 py-6 text-center text-xs uppercase tracking-[0.18em] text-white/50 sm:grid-cols-3">
-          <p className="sm:text-left">© {new Date().getFullYear()} The Uttrayan</p>
-          <a href={social.instagram} target="_blank" rel="noreferrer" className="transition hover:text-gold">Instagram</a>
-          <a href="#home" onClick={scrollToTop} className="group flex items-center justify-center gap-3 transition hover:text-gold sm:justify-end">
-            All rights reserved
-            <span className="grid size-9 place-items-center rounded-full border border-white/20 transition group-hover:-translate-y-1 group-hover:border-gold">
-              <ArrowUp className="size-4" aria-hidden />
-            </span>
+        {/* Copyright on the left, back-to-top button in the centre, social links on the right. */}
+        <div className="grid items-center justify-items-center gap-4 border-t border-white/10 py-6 text-xs uppercase tracking-[0.18em] text-white/50 md:grid-cols-[1fr_auto_1fr]">
+          <p className="text-center md:justify-self-start md:text-left">© {new Date().getFullYear()} The Uttrayan. All rights reserved.</p>
+          <a href="#home" onClick={scrollToTop} aria-label="Back to top"
+            className="order-last grid size-9 place-items-center rounded-full border border-white/20 text-white/70 transition hover:-translate-y-1 hover:border-gold hover:text-gold md:order-0">
+            <ArrowUp className="size-4" aria-hidden />
           </a>
+          <div className="md:justify-self-end">
+            <ul className="flex items-center gap-3">
+              {socials.slice(0, 2).map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noreferrer" aria-label={label}
+                    className="grid size-9 place-items-center rounded-full border border-white/20 text-white/70 transition hover:-translate-y-1 hover:border-gold hover:text-gold">
+                    <Icon className="size-4" aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </footer>
