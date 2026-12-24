@@ -4,6 +4,12 @@ import { ArrowUp } from 'lucide-react';
 import { FaEnvelope, FaFacebookF, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaWhatsapp } from 'react-icons/fa';
 import Contours from './Contours';
 import { pages, contact, mail, social, serviceMenu } from '@/lib/data';
+
+// Policy pages, listed after the services.
+const legalLinks = [
+  { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+];
 import { lenisRef } from '@/lib/lenis';
 
 // Social icons in the footer's bottom line. (YouTube is left out until the hotel's channel link is set in lib/data.js.)
@@ -63,6 +69,11 @@ export default function Footer() {
               {serviceMenu.flatMap((item) => item.items ?? [item]).map((item) => (
                 <li key={item.label}>
                   <a href={item.href ?? `/services#${item.slug}`} className="text-white/75 transition hover:text-gold">{item.label}</a>
+                </li>
+              ))}
+              {legalLinks.map(({ label, href }) => (
+                <li key={href}>
+                  <a href={href} className="text-white/75 transition hover:text-gold">{label}</a>
                 </li>
               ))}
             </ul>
