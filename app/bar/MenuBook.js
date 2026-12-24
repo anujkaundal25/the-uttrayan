@@ -1,10 +1,28 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Hand, X } from 'lucide-react';
+import { ChefHat, Hand, Soup, UtensilsCrossed, X } from 'lucide-react';
 import DrinkArt from './DrinkArt';
 import { barMenu, rupees } from '@/lib/bardata';
+import { contact } from '@/lib/data';
 import s from './menuBook.module.css';
+
+// The book works for any menu (the bar's, the restaurant's...): every part reads the menu it shows from here.
+// See lib/bardata.js for the fields a menu has.
+const MenuCtx = createContext(barMenu);
+const useMenu = () => useContext(MenuCtx);
+
+// A menu can name a line icon (menu.icon) to use instead of the drink drawings.
+const lineIcons = { utensils: UtensilsCrossed, chef: ChefHat, soup: Soup };
+function Art({ kind, className = '' }) {
+  const Icon = lineIcons[useMenu().icon];
+  if (Icon) return <Icon className={className} strokeWidth={1.2} aria-hidden />;
+  return <DrinkArt kind={kind} className={className} />;
+}
+// A photo with its own background (cat.photo) fills its frame; a cut-out picture stands on the page.
+const pictureClass = (photo) => photo
+  ? 'rounded-xl object-cover shadow-[0_18px_30px_-12px_rgba(11,42,29,0.45)]'
+  : 'object-contain object-bottom drop-shadow-[0_18px_22px_rgba(11,42,29,0.25)]';
 
 // How much fits on one page, in rem, and an estimate of each row's height.
 // Each category gets a spread: its picture fills the left page and its items fill the right page.
@@ -15,12 +33,13 @@ const FIT_REM = 48; // the most a page may hold before the group continues on th
 const HEADING_REM = 3.1;
 const DENSE_HEADING_REM = 3;
 const lines = (text, perLine) => Math.max(1, Math.ceil(text.length / perLine));
-const nameLines = (item, cat) => lines(item.name, priceColumns(cat).length > 1 ? 24 : 32);
+const nameLines = (item, cat) => lines(item.name, priceColumns(cat).length > 1 ? 24 : 32 - (item.prices ? item.prices.length * 6 : 0));
 const rowRem = (item, cat) => 0.6 + nameLines(item, cat) * 1.35 + (item.desc ? Math.min(3, lines(item.desc, 62)) * 1.05 : 0);
 const denseRowRem = (item, cat) => 0.24 + nameLines(item, cat) * 1.35 + (item.desc ? Math.min(2, lines(item.desc, 62)) * 1.05 : 0);
 
 // Title for a picture page that shows several categories
-function groupTitle(chapter, image) {
+function groupTitle(chapter, image, cat) {
+  if (cat?.group) return cat.group;
   const name = image?.split('/').pop().replace('.webp', '');
   const titles = { coffee: 'Coffee', whiskey: 'Whiskey', spirits: 'Spirits', wine: 'Wines', tea: 'Tea', beer: 'Beers', shake: 'Shakes', quenchers: 'Quenchers' };
   if (name === 'mocktail') return chapter.title === 'Cocktails' ? 'Cocktails' : 'Mocktails & Ice Tea';
@@ -31,7 +50,7 @@ const OPEN_MS = 1100;
 function pagePicture(blocks) {
   // Every page holds one category; show that category's photo.
   const pageCat = blocks.find((b) => b.cat)?.cat;
-  if (pageCat?.image) return { image: pageCat.image, label: pageCat.title };
+  if (pageCat?.image) return { image: pageCat.image, label: pageCat.title, photo: pageCat.photo };
   const items = blocks.filter((b) => b.type === 'item');
   const withPhoto = items.find((b) => b.item.image);
   if (withPhoto) return { image: withPhoto.item.image, label: withPhoto.item.name };
@@ -46,7 +65,8 @@ function priceColumns(cat) {
   const shot = cat.items.some((i) => i.shot != null);
   const bottle = cat.items.some((i) => i.bottle != null);
   if (shot || bottle) return [shot && ['shot', '30 ml'], bottle && ['bottle', 'Bottle']].filter(Boolean);
-  return [['price', null]];
+  // No price column at all when the category has no prices yet
+  return cat.items.some((i) => i.price != null || i.prices) ? [['price', null]] : [];
 }
 
 function paginate(menu) {
@@ -82,7 +102,7 @@ function paginate(menu) {
       const heads = ip.blocks.filter((b) => b.type === 'heading');
       pages.push({
         type: 'picture', chapter: chapter.title, picture: ip.picture,
-        title: heads.length === 1 ? heads[0].cat.title : groupTitle(chapter, heads[0]?.cat.image),
+        title: heads.length === 1 ? heads[0].cat.title : groupTitle(chapter, heads[0]?.cat.image, heads[0]?.cat),
         tagline: heads.length === 1 ? heads[0].cat.tagline : null,
         names: heads.length > 1 ? heads.map((h) => h.cat.title) : null,
         cont: heads[0]?.cont,
@@ -90,8 +110,10 @@ function paginate(menu) {
       pages.push(ip);
     });
   });
-  pages.push({ type: 'end' });
-  if (pages.length % 2) pages.push({ type: 'back' });
+  // The book closes on its back cover, which must be a right-hand page (odd number):
+  // a blank page goes before the last page when needed so the two finish the book as one spread.
+  if (pages.length % 2 === 1) pages.push({ type: 'back' });
+  pages.push({ type: 'end' }, { type: 'backcover' });
   pages.forEach((p, i) => { p.no = i; });
 
   // Phones show one page at a time: no inside cover, no separate picture pages (the picture goes under the list).
@@ -123,10 +145,10 @@ function BrassCorner({ className = '' }) {
   );
 }
 
-function TopoPattern() {
+function TopoPattern({ className = 'opacity-[0.12] text-gold' }) {
   return (
     <svg aria-hidden viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 size-full opacity-[0.12] text-gold">
+      className={`pointer-events-none absolute inset-0 size-full ${className}`}>
       <g fill="none" stroke="currentColor" strokeWidth="0.9">
         <path d="M-40 90 C 60 40, 140 130, 260 70 S 420 110, 460 60" />
         <path d="M-40 120 C 70 65, 150 155, 270 95 S 420 140, 460 88" />
@@ -177,6 +199,16 @@ function FitList({ fixed, children }) {
   );
 }
 
+/* ---------- Veg / non-veg mark: a green or red dot in a square, as on Indian menus ---------- */
+function VegMark({ veg }) {
+  return (
+    <span role="img" aria-label={veg ? 'Vegetarian' : 'Non-vegetarian'}
+      className={`grid size-3.5 shrink-0 place-items-center border-[1.5px] ${veg ? 'border-green-700' : 'border-red-700'}`}>
+      <span className={`size-1.5 rounded-full ${veg ? 'bg-green-700' : 'bg-red-700'}`} />
+    </span>
+  );
+}
+
 /* ---------- One menu line ---------- */
 function ItemRow({ item, cat, i, animate, dense }) {
   const cols = priceColumns(cat);
@@ -190,11 +222,16 @@ function ItemRow({ item, cat, i, animate, dense }) {
           </span>
         </span>
         <span aria-hidden className="mb-[0.3rem] min-w-4 flex-1 border-b border-dotted border-pine/30" />
-        {cols.map(([key]) => (
+        {cols.map(([key]) => (key === 'price' && item.prices ? (
+          // Several prices (Half / Full, Veg / Egg / Chicken...), in the order the name lists them
+          <span key={key} className="shrink-0 whitespace-nowrap text-right font-display text-lg font-semibold leading-[1.35rem] text-gold-dark tabular-nums">
+            {item.prices.map(rupees).join(' / ')}
+          </span>
+        ) : (
           <span key={key} className="w-[4rem] shrink-0 text-right font-display text-lg font-semibold leading-[1.35rem] text-gold-dark tabular-nums">
             {item[key] != null ? rupees(item[key]) : <span className="text-pine/25">—</span>}
           </span>
-        ))}
+        )))}
       </div>
       {item.desc && <p className={`${dense ? 'line-clamp-2' : 'line-clamp-3'} pr-2 text-[0.72rem] italic leading-[1.05rem] text-pine/60`}>{item.desc}</p>}
     </li>
@@ -208,9 +245,9 @@ function PagePicture({ picture, animate }) {
     <div className={`relative mt-4 h-64 w-full ${animate ? s.pictureIn : ''}`}>
       {picture.image ? (
         <Image src={picture.image} alt={picture.label} fill sizes="(min-width: 1024px) 420px, 90vw"
-          className="object-contain object-bottom drop-shadow-[0_14px_18px_rgba(11,42,29,0.22)]" />
+          className={pictureClass(picture.photo)} />
       ) : (
-        <DrinkArt kind={picture.kind} className="mx-auto h-full text-gold-dark" />
+        <Art kind={picture.kind} className="mx-auto h-full text-gold-dark" />
       )}
     </div>
   );
@@ -218,6 +255,7 @@ function PagePicture({ picture, animate }) {
 
 /* ---------- One page of the book ---------- */
 function Page({ page, number, side, animate, onJump, chapterStart, fixed = true }) {
+  const menu = useMenu();
   const gutter = side === 'left'
     ? 'after:absolute after:inset-y-0 after:right-0 after:w-12 after:bg-linear-to-l after:from-black/18 after:via-black/5 after:to-transparent rounded-l-xl'
     : 'after:absolute after:inset-y-0 after:left-0 after:w-12 after:bg-linear-to-r after:from-black/18 after:via-black/5 after:to-transparent rounded-r-xl';
@@ -240,13 +278,33 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
         <span aria-hidden className="absolute inset-y-0 right-0 w-12 bg-linear-to-l from-black/45 to-transparent" />
         <span aria-hidden className="absolute inset-5 rounded-lg border border-gold/25" />
         <div className="relative flex h-full flex-col items-center justify-center px-10 text-center">
-          <DrinkArt kind="whisky" className="size-14 text-gold/80" />
+          <Art kind="whisky" className="size-14 text-gold/80" />
           <p className="mt-5 font-script text-4xl text-gold/90">Welcome</p>
           <Flourish className="mt-3 w-32 text-gold/50" />
           <p className="mt-4 max-w-[15rem] font-display text-lg italic leading-snug text-[#f6ecd6]/75">
-            Pull up a seat, take your time, and let the mountains pour you something good.
+            {menu.welcome}
           </p>
           <p className="mt-6 text-[0.55rem] uppercase tracking-[0.4em] text-gold/55">The Uttrayan · Chakrata</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Outside of the back cover: soft blush card, like the printed menu's cover, with the original logo
+  if (page.type === 'backcover') {
+    return (
+      <div className={`relative h-full overflow-hidden rounded-r-xl bg-[radial-gradient(circle_at_50%_30%,#fff7f6,#fdecec_70%,#f6dede_100%)] text-[#3a2a2a] ${fixed ? '' : 'min-h-[34rem] rounded-xl'}`}>
+        <TopoPattern className="opacity-[0.1] text-[#d6336c]" />
+        <span aria-hidden className="absolute inset-y-0 left-0 w-10 bg-linear-to-r from-black/15 to-transparent" />
+        <span aria-hidden className="absolute inset-4 rounded-lg border border-[#d6336c]/35" />
+        <div className="relative flex h-full flex-col items-center justify-center px-14 text-center">
+          <Image src="/images/logo-original.png" alt="The Uttrayan, Luxury Meets Tranquility" width={398} height={356} className="h-auto w-44" />
+          <Flourish className="mt-6 w-40 text-[#d6336c]/60" />
+          <p className="mt-5 text-[0.62rem] font-semibold uppercase tracking-[0.42em] text-[#c2255c]">{menu.backCover.title}</p>
+          <p className="mt-4 max-w-sm font-display text-lg italic leading-relaxed text-[#3a2a2a]/85">{menu.backCover.text}</p>
+          <Flourish className="mt-6 w-28 text-[#d6336c]/45" />
+          <p className="mt-5 max-w-xs text-[0.62rem] uppercase leading-5 tracking-[0.22em] text-[#3a2a2a]/65">{contact.address}</p>
+          <p className="mt-2 text-[0.68rem] font-semibold tracking-[0.2em] text-[#c2255c]">{contact.phone}</p>
         </div>
       </div>
     );
@@ -262,18 +320,18 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
 
         <span className="relative mt-4 grid size-20 place-items-center rounded-full border border-gold-dark/45 bg-pine/[0.03] text-gold-dark">
           <span aria-hidden className="absolute inset-1.5 rounded-full border border-dashed border-gold-dark/30" />
-          <DrinkArt kind="cocktail" className="size-11" />
+          <Art kind="cocktail" className="size-11" />
         </span>
 
         <h3 className="relative mt-4 font-display text-5xl font-medium leading-none tracking-tight text-pine">
-          {barMenu.name}
+          {menu.name}
         </h3>
-        <p className="relative mt-2 font-script text-3xl text-gold-dark">{barMenu.tagline}</p>
+        <p className="relative mt-2 font-script text-3xl text-gold-dark">{menu.tagline}</p>
         <Flourish className="relative mt-4 w-40 text-gold-dark/65" />
 
         <div className="relative mt-3 space-y-0.5">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-pine/85">{barMenu.hours}</p>
-          <p className="text-[0.65rem] uppercase tracking-[0.22em] text-pine/55">{barMenu.note}</p>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-pine/85">{menu.hours}</p>
+          <p className="text-[0.65rem] uppercase tracking-[0.22em] text-pine/55">{menu.note}</p>
         </div>
 
         <p className="relative mt-7 flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.38em] text-gold-dark">
@@ -283,7 +341,7 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
         </p>
 
         <ol className="relative mt-3.5 w-full max-w-xs space-y-2 text-left">
-          {barMenu.chapters.map((ch, ci) => (
+          {menu.chapters.map((ch, ci) => (
             <li key={ch.title}>
               <button
                 type="button"
@@ -311,21 +369,19 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
         {pageBorder}
         {page.type === 'end' ? (
           <div className="relative flex flex-col items-center">
-            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-pine/50">The Uttrayan · Paakuyi Bar</p>
-            <p className="mt-3 font-script text-6xl text-gold-dark">Cheers!</p>
-            <p className="mt-4 max-w-xs text-base leading-7 text-pine/75">
-              Thank you for raising a glass with us at {barMenu.name}.
-            </p>
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-pine/50">The Uttrayan · {menu.name}</p>
+            <p className="mt-3 font-script text-6xl text-gold-dark">{menu.farewell.word}</p>
+            <p className="mt-4 max-w-xs text-base leading-7 text-pine/75">{menu.farewell.text}</p>
             <Flourish className="mt-6 w-40 text-gold-dark/60" />
-            <p className="mt-5 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-pine/80">{barMenu.hours}</p>
-            <p className="mt-1 text-[0.65rem] uppercase tracking-[0.22em] text-pine/55">{barMenu.note}</p>
-            <p className="mt-8 font-display text-lg italic text-pine/55">Please drink responsibly.</p>
+            <p className="mt-5 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-pine/80">{menu.hours}</p>
+            <p className="mt-1 text-[0.65rem] uppercase tracking-[0.22em] text-pine/55">{menu.note}</p>
+            {menu.farewell.sign && <p className="mt-8 font-display text-lg italic text-pine/55">{menu.farewell.sign}</p>}
           </div>
         ) : (
           <div className="relative flex flex-col items-center">
             <span className="grid size-28 place-items-center rounded-full border border-gold-dark/35 bg-pine/[0.02] text-gold-dark/75">
               <span aria-hidden className="absolute size-24 rounded-full border border-dashed border-gold-dark/25" />
-              <DrinkArt kind="whisky" className="size-14" />
+              <Art kind="whisky" className="size-14" />
             </span>
             <p className="mt-6 font-display text-2xl tracking-wide text-pine">The Uttrayan</p>
             <Flourish className="mt-2 w-28 text-gold-dark/50" />
@@ -340,7 +396,7 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
     <div className={`relative mt-2 flex items-center gap-3 text-pine/45 ${side === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
       <span className="font-display text-base italic tabular-nums">{String(page.no ?? number).padStart(2, '0')}</span>
       <span aria-hidden className="h-px w-8 bg-gold-dark/30" />
-      <span className="text-[0.55rem] uppercase tracking-[0.3em]">Paakuyi Bar</span>
+      <span className="text-[0.55rem] uppercase tracking-[0.3em]">{menu.name}</span>
     </div>
   );
 
@@ -357,9 +413,9 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
           <span aria-hidden className="absolute inset-x-10 bottom-0 h-6 rounded-[50%] bg-pine/15 blur-md" />
           {page.picture.image ? (
             <Image src={page.picture.image} alt={page.picture.label} fill sizes="(min-width: 1024px) 460px, 90vw"
-              className="object-contain object-bottom drop-shadow-[0_18px_22px_rgba(11,42,29,0.25)]" />
+              className={pictureClass(page.picture.photo)} />
           ) : (
-            <DrinkArt kind={page.picture.kind} className="mx-auto h-full text-gold-dark" />
+            <Art kind={page.picture.kind} className="mx-auto h-full text-gold-dark" />
           )}
         </div>
         <div className="relative mt-5 text-center">
@@ -397,7 +453,8 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
       <FitList fixed={fixed}>
         {page.blocks.map((b) => b.type === 'heading' ? (
           <li key={`h-${b.cat.title}`} className={`flex flex-col justify-end pb-1 ${!fixed ? 'pt-4' : page.dense ? 'pt-3 first:pt-1' : 'h-[3.1rem]'}`}>
-            <h3 className="truncate font-heading text-[1.08rem] uppercase leading-tight tracking-[0.1em] text-pine">
+            <h3 className="flex items-center gap-2 truncate font-heading text-[1.08rem] uppercase leading-tight tracking-[0.1em] text-pine">
+              {b.cat.veg != null && <VegMark veg={b.cat.veg} />}
               {b.cat.title}
               {b.cont && <span className="ml-2 font-display text-sm normal-case italic tracking-normal text-pine/50">continued</span>}
             </h3>
@@ -426,13 +483,25 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
 
 /* ---------- The Uttrayan Leather & Brass Cover ---------- */
 export function Cover({ onOpen, className = '' }) {
+  const menu = useMenu();
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Open the ${barMenu.name} menu`}
+      aria-label={`Open the ${menu.name} menu`}
       className={`group absolute inset-0 overflow-hidden rounded-xl rounded-l-md bg-[radial-gradient(circle_at_35%_16%,#1f5e45,#0d2e20_62%,#071b13_100%)] text-gold shadow-[0_28px_60px_-12px_rgba(0,0,0,0.65)] ${className}`}
     >
+      {menu.coverImage ? (
+        // The menu's own printed cover, edge to edge
+        <>
+          <Image src={menu.coverImage} alt="" fill sizes="(min-width: 1024px) 500px, 90vw" className="object-cover" />
+          <span aria-hidden className="absolute inset-y-0 left-0 w-9 bg-linear-to-r from-black/35 via-black/10 to-transparent" />
+          <span aria-hidden className="absolute inset-0 rounded-xl rounded-l-md shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]" />
+          <span className={`${s.hint} absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-pine/20 bg-white/80 px-4 py-1.5 text-[0.62rem] uppercase tracking-[0.3em] text-pine backdrop-blur-[2px] transition group-hover:bg-white`}>
+            <Hand className="size-3.5 text-gold-dark" aria-hidden /> Tap to open
+          </span>
+        </>
+      ) : (<>
       {/* Topographic contour motif */}
       <TopoPattern />
 
@@ -463,33 +532,43 @@ export function Cover({ onOpen, className = '' }) {
         {/* Center Medallion */}
         <span className="relative mt-7 grid size-28 place-items-center rounded-full border border-gold/65 bg-[#0a2419]/60 shadow-[0_0_55px_rgba(253,203,69,0.22)] transition duration-700 group-hover:scale-105 group-hover:rotate-6">
           <span aria-hidden className="absolute inset-2 rounded-full border border-dashed border-gold/35" />
-          <DrinkArt kind="cocktail" className="size-14 text-gold" />
+          <Art kind="cocktail" className="size-14 text-gold" />
         </span>
 
         {/* Bar Title */}
         <span className="mt-7 font-display text-6xl font-medium leading-none tracking-tight text-[#f6ecd6] sm:text-7xl">
-          Paakuyi
+          {menu.cover.title}
         </span>
         <span className="mt-2.5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.7em] text-gold">
           <span aria-hidden className="h-px w-5 bg-gold/50" />
-          Bar
+          {menu.cover.subtitle}
           <span aria-hidden className="h-px w-5 bg-gold/50" />
         </span>
 
         <Flourish className="mt-5 w-44 text-gold/70" />
-        <span className="mt-4 font-script text-3xl text-gold/90">{barMenu.tagline}</span>
+        <span className="mt-4 font-script text-3xl text-gold/90">{menu.tagline}</span>
 
         <span className={`${s.hint} mt-10 flex items-center gap-2 rounded-full border border-gold/30 bg-black/20 px-4 py-1.5 text-[0.62rem] uppercase tracking-[0.3em] text-[#f6ecd6]/85 backdrop-blur-[2px] transition group-hover:border-gold/65 group-hover:bg-gold/10`}>
           <Hand className="size-3.5 text-gold" aria-hidden /> Tap to open
         </span>
       </span>
+      </>)}
     </button>
   );
 }
 
 /* ---------- The book ---------- */
-export default function MenuBook({ autoOpen = false }) {
-  const book = useMemo(() => paginate(barMenu), []);
+export default function MenuBook({ menu = barMenu, autoOpen = false }) {
+  return <MenuCtx.Provider value={menu}><Book menu={menu} autoOpen={autoOpen} /></MenuCtx.Provider>;
+}
+
+/* A cover that knows which menu it belongs to, for use outside the book (the closed book on the page) */
+export function MenuCover({ menu = barMenu, ...props }) {
+  return <MenuCtx.Provider value={menu}><Cover {...props} /></MenuCtx.Provider>;
+}
+
+function Book({ menu, autoOpen }) {
+  const book = useMemo(() => paginate(menu), [menu]);
   const [phase, setPhase] = useState('closed');
   const [wide, setWide] = useState(true);
   const [at, setAt] = useState(0);
@@ -592,7 +671,7 @@ export default function MenuBook({ autoOpen = false }) {
   // Silk bookmark tabs along the top edge
   const ribbons = (
     <ul className={`mb-5 flex flex-wrap justify-center gap-2 transition-opacity duration-500 ${isOpen ? 'opacity-100' : wide ? 'invisible opacity-0' : 'hidden'}`}>
-      {barMenu.chapters.map((ch, ci) => {
+      {menu.chapters.map((ch, ci) => {
         const active = ch.title === activeChapter;
         return (
           <li key={ch.title}>
