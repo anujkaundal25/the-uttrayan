@@ -3,35 +3,51 @@
 
 export const restaurantName = 'Paakuyi Dining';
 
+// Top of the page. title: three lines, the last one in gold.
 export const hero = {
-  tagline: 'Savour. Share. Slow down.',
-  text: 'A wide, warm hall under a timber ceiling, with North Indian, tandoor, Chinese and comfort food, buffet and table service, and the ridges of Chakrata outside the windows.',
-  image: '/gallery/2.webp',
-  imageAlt: 'The long dining hall at Paakuyi Dining, with pendant lamps and a stone wall',
+  eyebrow: 'Paakuyi Dining',
+  title: ['A Culinary', 'Journey', 'in the Hills'],
+  text: 'Taste the essence of the hills with our multi-cuisine dining experience.',
+  image: '/gallery/1.webp',
+  // The second link beside "Explore Menu"
+  tour: { label: 'Take a Tour', href: '/gallery' },
 };
 
-// "About the restaurant". icon: cuisine, buffet or bar.
+// "About Paakuyi Dining". icon: cloche, mountain or people.
 export const about = {
-  title: 'A long table in the hills',
-  paragraphs: [
-    'Our multi-cuisine restaurant is a wide, warm hall under a timber ceiling, with a stone wall draped in greenery and tall windows that look out over the ridges.',
-    'The kitchen cooks the way the hills eat: hearty and generous, from tandoor tikkas and rich curries to Indo-Chinese, pizzas and a steaming bowl of Maggi.',
-  ],
-  image: '/gallery/8.webp',
-  imageAlt: 'Stone wall with hanging greenery above the dining tables',
+  eyebrow: 'About Paakuyi Dining',
+  title: 'Where Every Meal Tells a Story',
+  text: 'Our restaurant brings together flavours from across India and beyond, served in a warm, elegant setting with views of the hills.',
+  image: '/images/restaurant.jpg',
+  imageAlt: 'The dining hall at Paakuyi Dining with pendant lamps and timber ceiling',
   features: [
-    { icon: 'cuisine', label: 'Multi-cuisine', text: 'North Indian, tandoor, Chinese and Continental' },
-    { icon: 'buffet', label: 'Buffet & table service', text: 'Help yourself, or order from the menu' },
-    { icon: 'bar', label: 'Beside the bar', text: 'Paakuyi Bar is just next door' },
+    { icon: 'cloche', label: 'Multi-Cuisine Delights' },
+    { icon: 'mountain', label: 'Scenic Ambience' },
+    { icon: 'people', label: 'Perfect for Every Occasion' },
   ],
 };
 
-// "Our Kitchens": one card per cuisine. icon: pahadi, tandoor, wok or plate.
+// "More Than a Meal". icon: chef, lamp, hands or sparkles. label: two lines.
+export const experience = {
+  eyebrow: 'The Dining Experience',
+  title: 'More Than a Meal',
+  text: 'From intimate dinners to grand celebrations, Paakuyi Dining offers an unforgettable experience.',
+  image: '/restaurant-menu/appetizers.webp',
+  points: [
+    { icon: 'chef', label: ['Authentic', 'Flavours'] },
+    { icon: 'lamp', label: ['Elegant', 'Ambience'] },
+    { icon: 'hands', label: ['Warm', 'Hospitality'] },
+    { icon: 'sparkles', label: ['Memorable', 'Moments'] },
+  ],
+};
+
+// "Four Kitchens, One Table": one card per kitchen. dish: a round photo with a transparent background,
+// from public/one-table, shown at the top of the card.
 export const cuisines = [
-  { icon: 'pahadi', name: 'North Indian', tag: 'Curries & breads', dishes: ['Dal makhani', 'Paneer tikka masala', 'Butter chicken', 'Butter naan'] },
-  { icon: 'tandoor', name: 'Tandoor', tag: 'Tikkas & kababs', dishes: ['Paneer tikka', 'Tandoori chicken', 'Murg seekh kabab', 'Afghani chicken'] },
-  { icon: 'wok', name: 'Chinese', tag: 'Wok-tossed', dishes: ['Hakka noodles', 'Chilly paneer', 'Manchurian', 'Chicken lollipop'] },
-  { icon: 'plate', name: 'Continental', tag: 'Comfort plates', dishes: ['Pizza', 'Penne arrabbiata', 'Club sandwich', 'Burgers'] },
+  { dish: '/one-table/north.webp', name: 'North Indian Thali', tag: 'Curries, breads & rice', dishes: ['Dal makhani', 'Paneer makhani', 'Butter naan', 'Jeera rice'] },
+  { dish: '/one-table/south.webp', name: 'South Indian Thali', tag: 'Morning favourites', dishes: ['Idli sambar', 'Vada sambar', 'Masala dosa', 'Coconut chutney'] },
+  { dish: '/one-table/pizza.webp', name: 'Fast Food', tag: 'Quick & comforting', dishes: ['Pizza', 'Burgers', 'Club sandwich', 'Maggi'] },
+  { dish: '/one-table/dessert.webp', name: 'Desserts', tag: 'Something sweet', dishes: ['Gulab jamun', 'Gajar halwa', 'Rice kheer', 'Brownie with ice cream'] },
 ];
 
 export const menuTeaser = {
@@ -39,10 +55,14 @@ export const menuTeaser = {
   text: 'Browse every dish from our kitchens, page by page, in our menu book.',
 };
 
-// "Through the day": photos with a moment and a line of text.
-export const moments = [
-  { label: 'Morning', title: 'Breakfast with a view', text: 'Stuffed parathas, eggs your way, poha and fresh fruit.', src: '/gallery/7.webp', alt: 'Dining tables by tall windows in the morning light' },
-  { label: 'Midday', title: 'Unhurried lunches', text: 'A buffet of dals, sabzis, rice and breads, or something from the menu.', src: '/images/restaurant.jpg', alt: 'Restaurant hall with the buffet counter along the wall' },
-  { label: 'Evening', title: 'Dinner under the timber', text: 'Warm lights, slow plates and a glass from the bar next door.', src: '/gallery/1.webp', alt: 'Dining room with glowing pendant lamps' },
-  { label: 'Celebrations', title: 'Gatherings & parties', text: 'Birthdays, family dinners and group meals, planned around your guests.', src: '/gallery/3.webp', alt: 'Lounge with green sofas beside the bar' },
-];
+// "From a Simple Meal to a Special Celebration": four photos with a title and a line.
+export const occasions = {
+  eyebrow: 'Dine, Relax, Repeat',
+  title: 'From a Simple Meal to a Special Celebration',
+  items: [
+    { title: 'Daily Dining', text: 'Fresh, flavourful and satisfying.', src: '/gallery/7.webp', alt: 'Dining tables by tall windows' },
+    { title: 'Family Gatherings', text: 'Good food, great company.', src: '/gallery/2.webp', alt: 'Long dining hall set for a group' },
+    { title: 'Special Occasions', text: 'Celebrate in style.', src: '/gallery/8.webp', alt: 'Tables beside a stone wall with hanging greenery' },
+    { title: 'Corporate Dinners', text: 'A perfect blend of business and taste.', src: '/gallery/3.webp', alt: 'Lounge with green sofas beside the bar' },
+  ],
+};

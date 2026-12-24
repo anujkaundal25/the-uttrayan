@@ -1,10 +1,8 @@
-import EventPage from '@/components/venue/EventPage';
-import { events } from '@/lib/eventsdata';
+import WeddingPage from '@/components/venue/WeddingPage';
+import { weddings } from '@/lib/eventsdata';
 
-const event = events['weddings'];
+export const metadata = weddings.meta;
 
-export const metadata = event.meta;
-
-export default function WeddingsPage() {
-  return <EventPage event={event} />;
+export default function Page() {
+  return <WeddingPage page={weddings} />;
 }

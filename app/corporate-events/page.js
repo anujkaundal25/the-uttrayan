@@ -1,10 +1,8 @@
-import EventPage from '@/components/venue/EventPage';
-import { events } from '@/lib/eventsdata';
+import CorporatePage from '@/components/venue/CorporatePage';
+import { corporate } from '@/lib/eventsdata';
 
-const event = events['corporate-events'];
+export const metadata = corporate.meta;
 
-export const metadata = event.meta;
-
-export default function CorporateEventsPage() {
-  return <EventPage event={event} />;
+export default function Page() {
+  return <CorporatePage page={corporate} />;
 }

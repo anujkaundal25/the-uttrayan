@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ChefHat, Hand, Soup, UtensilsCrossed, X } from 'lucide-react';
+import { BookOpen, ChefHat, Soup, UtensilsCrossed, X } from 'lucide-react';
 import DrinkArt from './DrinkArt';
 import { barMenu, rupees } from '@/lib/bardata';
 import { contact } from '@/lib/data';
@@ -497,8 +497,8 @@ export function Cover({ onOpen, className = '' }) {
           <Image src={menu.coverImage} alt="" fill sizes="(min-width: 1024px) 500px, 90vw" className="object-cover" />
           <span aria-hidden className="absolute inset-y-0 left-0 w-9 bg-linear-to-r from-black/35 via-black/10 to-transparent" />
           <span aria-hidden className="absolute inset-0 rounded-xl rounded-l-md shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]" />
-          <span className={`${s.hint} absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-pine/20 bg-white/80 px-4 py-1.5 text-[0.62rem] uppercase tracking-[0.3em] text-pine backdrop-blur-[2px] transition group-hover:bg-white`}>
-            <Hand className="size-3.5 text-gold-dark" aria-hidden /> Tap to open
+          <span className={`${s.hint} absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-gold/50 bg-pine px-6 py-3 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-gold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] transition group-hover:bg-night`}>
+            <BookOpen className="size-4" aria-hidden /> Open the Menu
           </span>
         </>
       ) : (<>
@@ -530,13 +530,13 @@ export function Cover({ onOpen, className = '' }) {
         </span>
 
         {/* Center Medallion */}
-        <span className="relative mt-7 grid size-28 place-items-center rounded-full border border-gold/65 bg-[#0a2419]/60 shadow-[0_0_55px_rgba(253,203,69,0.22)] transition duration-700 group-hover:scale-105 group-hover:rotate-6">
+        <span className="relative mt-5 grid size-20 place-items-center rounded-full border border-gold/65 bg-[#0a2419]/60 shadow-[0_0_55px_rgba(253,203,69,0.22)] transition duration-700 group-hover:scale-105 group-hover:rotate-6">
           <span aria-hidden className="absolute inset-2 rounded-full border border-dashed border-gold/35" />
-          <Art kind="cocktail" className="size-14 text-gold" />
+          <Art kind="cocktail" className="size-10 text-gold" />
         </span>
 
         {/* Bar Title */}
-        <span className="mt-7 font-display text-6xl font-medium leading-none tracking-tight text-[#f6ecd6] sm:text-7xl">
+        <span className="mt-5 font-display text-5xl font-medium leading-none tracking-tight text-[#f6ecd6] sm:text-6xl">
           {menu.cover.title}
         </span>
         <span className="mt-2.5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.7em] text-gold">
@@ -545,11 +545,11 @@ export function Cover({ onOpen, className = '' }) {
           <span aria-hidden className="h-px w-5 bg-gold/50" />
         </span>
 
-        <Flourish className="mt-5 w-44 text-gold/70" />
-        <span className="mt-4 font-script text-3xl text-gold/90">{menu.tagline}</span>
+        <Flourish className="mt-4 w-44 text-gold/70" />
+        <span className="mt-3 font-script text-2xl text-gold/90">{menu.tagline}</span>
 
-        <span className={`${s.hint} mt-10 flex items-center gap-2 rounded-full border border-gold/30 bg-black/20 px-4 py-1.5 text-[0.62rem] uppercase tracking-[0.3em] text-[#f6ecd6]/85 backdrop-blur-[2px] transition group-hover:border-gold/65 group-hover:bg-gold/10`}>
-          <Hand className="size-3.5 text-gold" aria-hidden /> Tap to open
+        <span className={`${s.hint} mt-6 flex items-center gap-2 whitespace-nowrap rounded-full border border-gold/50 bg-pine px-6 py-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-gold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] transition group-hover:bg-night`}>
+          <BookOpen className="size-4" aria-hidden /> Open the Menu
         </span>
       </span>
       </>)}

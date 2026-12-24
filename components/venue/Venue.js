@@ -176,11 +176,17 @@ export function ArchCards({ id, eyebrow, title, intro, cards }) {
           {intro && <p className="mx-auto mt-4 max-w-xl leading-7 text-white/70">{intro}</p>}
         </Reveal>
         <div className={`mt-14 grid gap-6 sm:grid-cols-2 ${cards.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
-          {cards.map(({ title: t, text, Icon, image, imageAlt, list, foot }) => (
+          {cards.map(({ title: t, text, Icon, image, imageAlt, dish, list, foot }) => (
             <Reveal key={t}
               className="group relative flex flex-col items-center rounded-t-[9rem] rounded-b-3xl border-2 border-gold/60 bg-[#fbfaf5] px-7 pb-8 pt-9 text-center text-pine shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] transition hover:-translate-y-1.5 hover:border-gold">
               <span aria-hidden className="pointer-events-none absolute inset-2 rounded-t-[8.5rem] rounded-b-[1.1rem] border-2 border-pine/80" />
-              {image ? (
+              {dish ? (
+                // A round dish photo with a transparent background
+                <span className="relative mt-1 block size-36">
+                  <Image src={dish} alt={imageAlt ?? ''} fill sizes="9rem"
+                    className="object-contain drop-shadow-[0_14px_18px_rgba(18,61,42,0.35)]" />
+                </span>
+              ) : image ? (
                 <div className="relative h-40 w-full overflow-hidden rounded-t-full">
                   <Image src={image} alt={imageAlt ?? ''} fill sizes="18rem" className="object-cover transition duration-500 group-hover:scale-105" />
                 </div>

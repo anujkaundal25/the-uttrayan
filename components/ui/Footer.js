@@ -1,26 +1,19 @@
 'use client';
 import Image from 'next/image';
 import { ArrowUp } from 'lucide-react';
-import { FaEnvelope, FaFacebookF, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaWhatsapp } from 'react-icons/fa';
+import { FaEnvelope, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
 import Contours from './Contours';
-import { pages, contact, mail, social, serviceMenu } from '@/lib/data';
+import { pages, contact, mail, serviceMenu } from '@/lib/data';
 
-// Policy pages, listed after the services.
+// Policy pages, linked in the footer's bottom line.
 const legalLinks = [
   { label: 'Terms & Conditions', href: '/terms-and-conditions' },
   { label: 'Privacy Policy', href: '/privacy-policy' },
 ];
 import { lenisRef } from '@/lib/lenis';
 
-// Social icons in the footer's bottom line. (YouTube is left out until the hotel's channel link is set in lib/data.js.)
-const socials = [
-  { label: 'Facebook', href: social.facebook, Icon: FaFacebookF },
-  { label: 'Instagram', href: social.instagram, Icon: FaInstagram },
-  { label: 'WhatsApp', href: `https://wa.me/${contact.tel.replace(/\D/g, '')}`, Icon: FaWhatsapp },
-];
-
-// Every page of the site, in menu order, for the footer's Explore list.
-const footerOrder = ['home', 'about', 'rooms', 'gallery', 'blog', 'faq', 'contact'];
+// Pages for the footer's Quick Links list, in menu order.
+const footerOrder = ['home', 'gallery', 'blog', 'faq', 'contact'];
 
 const TOP_SCROLL_SECONDS = 2.5; // how long the glide back to the top takes
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -52,7 +45,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer pages">
-            <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Explore</h3>
+            <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Quick Links</h3>
             <ul className="space-y-3">
               {footerOrder.filter((id) => pages[id]).map((id) => [id, pages[id]]).map(([id, href]) => (
                 <li key={id}>
@@ -69,11 +62,6 @@ export default function Footer() {
               {serviceMenu.flatMap((item) => item.items ?? [item]).map((item) => (
                 <li key={item.label}>
                   <a href={item.href ?? `/services#${item.slug}`} className="text-white/75 transition hover:text-gold">{item.label}</a>
-                </li>
-              ))}
-              {legalLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <a href={href} className="text-white/75 transition hover:text-gold">{label}</a>
                 </li>
               ))}
             </ul>
@@ -104,7 +92,7 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* Copyright on the left, back-to-top button in the centre, social links on the right. */}
+        {/* Copyright on the left, back-to-top button in the centre, policy links on the right. */}
         <div className="grid items-center justify-items-center gap-4 border-t border-white/10 py-6 text-xs uppercase tracking-[0.18em] text-white/50 md:grid-cols-[1fr_auto_1fr]">
           <p className="text-center md:justify-self-start md:text-left">© {new Date().getFullYear()} The Uttrayan. All rights reserved.</p>
           <a href="#home" onClick={scrollToTop} aria-label="Back to top"
@@ -113,12 +101,10 @@ export default function Footer() {
           </a>
           <div className="md:justify-self-end">
             <ul className="flex items-center gap-3">
-              {socials.slice(0, 2).map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a href={href} target="_blank" rel="noreferrer" aria-label={label}
-                    className="grid size-9 place-items-center rounded-full border border-white/20 text-white/70 transition hover:-translate-y-1 hover:border-gold hover:text-gold">
-                    <Icon className="size-4" aria-hidden />
-                  </a>
+              {legalLinks.map(({ label, href }, i) => (
+                <li key={href} className="flex items-center gap-3">
+                  {i > 0 && <span aria-hidden className="text-gold/60">·</span>}
+                  <a href={href} className="transition hover:text-gold">{label}</a>
                 </li>
               ))}
             </ul>
