@@ -56,22 +56,13 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* The same services as the header's Services submenu, with the Events items listed under Events. */}
+          {/* The header's Services submenu as one flat list: Events is left out and its items are listed directly. */}
           <nav aria-label="Footer services">
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Services</h3>
             <ul className="space-y-3">
-              {serviceMenu.map((item) => (
+              {serviceMenu.flatMap((item) => item.items ?? [item]).map((item) => (
                 <li key={item.label}>
-                  <a href={`/services#${item.slug}`} className="text-white/75 transition hover:text-gold">{item.label}</a>
-                  {item.items && (
-                    <ul className="mt-3 space-y-2 border-l border-gold/40 pl-4">
-                      {item.items.map((sub) => (
-                        <li key={sub.label}>
-                          <a href={`/services#${sub.slug}`} className="text-sm text-white/60 transition hover:text-gold">{sub.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <a href={item.href ?? `/services#${item.slug}`} className="text-white/75 transition hover:text-gold">{item.label}</a>
                 </li>
               ))}
             </ul>
@@ -80,10 +71,10 @@ export default function Footer() {
           <div>
             <h3 className="mb-6 text-xs uppercase tracking-[0.28em] text-gold">Contact</h3>
             <address className="space-y-4 not-italic leading-7 text-white/75">
-              <p className="flex gap-3">
+              <a href={contact.mapUrl} target="_blank" rel="noreferrer" className="flex gap-3 transition hover:text-gold">
                 <FaMapMarkerAlt className="mt-1.5 size-4 shrink-0 text-gold" aria-hidden />
                 <span>{contact.address}</span>
-              </p>
+              </a>
               <a href={tel} className="flex items-center gap-3 transition hover:text-gold">
                 <FaPhoneAlt className="size-4 shrink-0 text-gold" aria-hidden />
                 {contact.phone}

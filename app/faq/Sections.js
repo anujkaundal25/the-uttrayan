@@ -4,7 +4,7 @@ import { contact, roomTypes } from '@/lib/data';
 import { Ridges } from '../about/Decor';
 import FaqItem, { FaqGroup } from './FaqItem';
 
-const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
+const directions = contact.mapUrl;
 const whatsapp = `https://wa.me/${contact.tel.replace(/\D/g, '')}`;
 const lowest = Math.min(...roomTypes.map((r) => r.price).filter(Boolean));
 

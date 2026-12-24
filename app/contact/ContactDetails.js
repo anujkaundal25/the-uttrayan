@@ -1,7 +1,7 @@
 import { Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { contact, mail } from '@/lib/data';
 
-export const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
+export const directions = contact.mapUrl;
 
 const cards = [
   { icon: Phone, title: contact.phone, text: 'Call or WhatsApp the front desk about rooms, dates, events or getting here.', link: 'Call now', href: `tel:${contact.tel}` },

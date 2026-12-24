@@ -98,6 +98,7 @@ export default function Header() {
   const onHome = pathname === '/';
   const to = (id) => linkHref(id, onHome);
   const serviceHref = (slug) => (pathname === '/services' ? `#${slug}` : `/services#${slug}`);
+  const itemHref = (item) => item.href ?? serviceHref(item.slug);
   // Book Now: the booking form on this page if it has one, otherwise the one on the contact page.
   const hasForm = pathname === '/contact';
   const bookHref = onHome ? '#contact' : hasForm ? '#book' : '/contact#book';
@@ -198,7 +199,7 @@ export default function Header() {
                             <ul id="events-submenu" hidden={!eventsOpen} className="ml-2 border-l border-gold/40 pl-4">
                               {item.items.map((sub) => (
                                 <li key={sub.label}>
-                                  <a href={serviceHref(sub.slug)} onClick={closeMenu}
+                                  <a href={itemHref(sub)} onClick={closeMenu}
                                     className="block py-1.5 text-sm text-pine/65 transition hover:translate-x-1 hover:text-gold">
                                     {sub.label}
                                   </a>
@@ -207,7 +208,7 @@ export default function Header() {
                             </ul>
                           </>
                         ) : (
-                          <a href={serviceHref(item.slug)} onClick={closeMenu}
+                          <a href={itemHref(item)} onClick={closeMenu}
                             className="block py-1.5 text-sm text-pine/75 transition hover:translate-x-1 hover:text-gold">
                             {item.label}
                           </a>
@@ -247,7 +248,7 @@ export default function Header() {
                     <ServiceCard item={item} expanded={eventsOpen} controls="events-panel"
                       {...eventsToggle} />
                   ) : (
-                    <ServiceCard item={item} href={serviceHref(item.slug)} onClick={closeMenu} />
+                    <ServiceCard item={item} href={itemHref(item)} onClick={closeMenu} />
                   )}
                 </li>
               ))}
@@ -261,7 +262,7 @@ export default function Header() {
                   <ul className="mt-3 grid grid-cols-3 gap-5 pb-2">
                     {item.items.map((sub) => (
                       <li key={sub.label}>
-                        <ServiceCard item={sub} href={serviceHref(sub.slug)} onClick={closeMenu} small />
+                        <ServiceCard item={sub} href={itemHref(sub)} onClick={closeMenu} small />
                       </li>
                     ))}
                   </ul>
