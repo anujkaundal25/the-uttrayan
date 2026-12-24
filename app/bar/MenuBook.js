@@ -11,9 +11,9 @@ import s from './menuBook.module.css';
 // Drinks that share a picture (all the coffees, all the whiskeys...) go on one page together.
 // A long group uses a tighter layout, and the list shrinks a little if it still needs to (see ItemsList).
 const PAGE_REM = 35;
-const FIT_REM = 41; // the most a page may hold before the group continues on the next spread
+const FIT_REM = 48; // the most a page may hold before the group continues on the next spread
 const HEADING_REM = 3.1;
-const DENSE_HEADING_REM = 2.4;
+const DENSE_HEADING_REM = 3;
 const lines = (text, perLine) => Math.max(1, Math.ceil(text.length / perLine));
 const nameLines = (item, cat) => lines(item.name, priceColumns(cat).length > 1 ? 24 : 32);
 const rowRem = (item, cat) => 0.6 + nameLines(item, cat) * 1.35 + (item.desc ? Math.min(3, lines(item.desc, 62)) * 1.05 : 0);
@@ -148,21 +148,31 @@ function TopoPattern() {
 function FitList({ fixed, children }) {
   const box = useRef(null);
   const list = useRef(null);
-  const [zoom, setZoom] = useState(1);
+  const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     if (!fixed || !box.current || !list.current) return;
+    // offsetHeight ignores the transform: need * scale is how tall the list looks.
     const fit = () => {
-      const need = list.current.scrollHeight;
       const room = box.current.clientHeight;
-      setZoom(need > room ? Math.max(0.7, room / need) : 1);
+      const need = list.current.offsetHeight;
+      if (!room || !need) return;
+      // Only ever shrink, so it can't bounce between two sizes.
+      setScale((cur) => (need * cur > room + 1 ? Math.max(0.68, Math.min(cur - 0.01, room / need)) : cur));
     };
     fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box.current);
+    ro.observe(list.current);
     document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
   }, [fixed]);
   if (!fixed) return <ul className="relative mt-1 flex flex-col">{children}</ul>;
   return (
     <div ref={box} className="relative mt-1 min-h-0 flex-1 overflow-hidden">
-      <ul ref={list} className="flex flex-col" style={zoom < 1 ? { zoom } : undefined}>{children}</ul>
+      <ul ref={list} className="flex flex-col"
+        style={scale < 1 ? { width: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: 'top left' } : undefined}>
+        {children}
+      </ul>
     </div>
   );
 }
@@ -386,7 +396,7 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
 
       <FitList fixed={fixed}>
         {page.blocks.map((b) => b.type === 'heading' ? (
-          <li key={`h-${b.cat.title}`} className={`flex flex-col justify-end pb-1 ${!fixed ? 'pt-4' : page.dense ? 'h-[2.4rem]' : 'h-[3.1rem]'}`}>
+          <li key={`h-${b.cat.title}`} className={`flex flex-col justify-end pb-1 ${!fixed ? 'pt-4' : page.dense ? 'pt-3 first:pt-1' : 'h-[3.1rem]'}`}>
             <h3 className="truncate font-heading text-[1.08rem] uppercase leading-tight tracking-[0.1em] text-pine">
               {b.cat.title}
               {b.cont && <span className="ml-2 font-display text-sm normal-case italic tracking-normal text-pine/50">continued</span>}
@@ -415,7 +425,7 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
 }
 
 /* ---------- The Uttrayan Leather & Brass Cover ---------- */
-function Cover({ onOpen, className = '' }) {
+export function Cover({ onOpen, className = '' }) {
   return (
     <button
       type="button"
@@ -478,7 +488,7 @@ function Cover({ onOpen, className = '' }) {
 }
 
 /* ---------- The book ---------- */
-export default function MenuBook() {
+export default function MenuBook({ autoOpen = false }) {
   const book = useMemo(() => paginate(barMenu), []);
   const [phase, setPhase] = useState('closed');
   const [wide, setWide] = useState(true);
@@ -515,6 +525,15 @@ export default function MenuBook() {
     setAt(0); setPhase('opening');
     timer.current = setTimeout(() => setPhase('open'), OPEN_MS);
   };
+
+  // Opened from the full-page menu: swing the cover open by itself once the page is in place.
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    if (!autoOpen) return undefined;
+    const id = setTimeout(() => openRef.current(), 500);
+    return () => clearTimeout(id);
+  }, [autoOpen]);
   const close = () => {
     if (phase !== 'open' || flip) return;
     setAt(0);
@@ -624,7 +643,7 @@ export default function MenuBook() {
         <div aria-hidden className="absolute inset-y-2 right-[-7px] w-1/2 rounded-r-xl bg-[#e4d7bd] shadow-[5px_5px_0_#d6c6a6,8px_8px_18px_rgba(0,0,0,0.28)] transition-opacity duration-500" />
         <div aria-hidden className={`absolute inset-y-2 left-[-7px] w-1/2 rounded-l-xl bg-[#e4d7bd] shadow-[-5px_5px_0_#d6c6a6,-8px_8px_18px_rgba(0,0,0,0.28)] transition-opacity duration-500 ${isOpen || phase === 'closing' ? 'opacity-100' : 'opacity-0'}`} />
 
-        <div className="absolute inset-0 grid grid-cols-2">
+        <div className="absolute inset-0 grid grid-cols-2 grid-rows-1">
           <div onClick={isOpen ? onLeftPage : undefined} title={isOpen ? (at === 0 ? 'Close the book' : 'Previous page') : undefined}
             className={`${s.turnable} relative rounded-l-xl shadow-2xl shadow-black/40 ${isOpen ? 'cursor-pointer' : ''}`}
             style={{ visibility: isOpen || phase === 'closing' ? 'visible' : 'hidden' }}>

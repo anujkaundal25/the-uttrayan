@@ -1,24 +1,46 @@
-// EDIT THIS FILE: the words, drinks and photos on the Bar page (/bar).
+// EDIT THIS FILE: the words and photos on the Bar page (/bar).
 // The menu itself (drinks and prices) is in lib/bardata.js.
 
 export const barName = 'Paakuyi Bar';
 
-// "About the bar": paragraphs and the short points listed beside them.
-export const about = {
-  title: 'A warm corner for the evening',
-  paragraphs: [
-    'Paakuyi Bar sits beside our multi-cuisine restaurant, under the same timber ceiling and soft glowing rings of light. Arched shelves behind the counter hold the bottles, and deep green sofas wait for long conversations.',
-    'Come in after a day on the trails, settle by the window as the hills turn gold, then carry on to dinner next door. A pool table keeps the evening easy.',
-  ],
-  points: ['Cocktails, mocktails and classics', 'Next to the restaurant', 'Pool table and lounge seating', 'Sunset views from the terrace'],
+export const hero = {
+  tagline: 'Sip. Unwind. Socialize.',
+  text: 'An elegant space to relax, connect and indulge in handcrafted cocktails, premium spirits and delightful conversations.',
 };
 
-// "Bar ambience gallery": wide: spans two columns on larger screens.
-export const ambience = [
-  { src: '/images/bar.webp', alt: 'Bar counter lit from below, with arched bottle shelves', caption: 'The counter', wide: true },
-  { src: '/images/bar.jpg', alt: 'Lounge with green sofas and a pool table', caption: 'The lounge' },
-  { src: '/images/lounge.jpg', alt: 'Timber-framed lounge with tables by the windows', caption: 'Window tables' },
-  { src: '/images/terrace.jpg', alt: 'Open-air terrace overlooking the mountains', caption: 'The terrace', wide: true },
-  { src: '/gallery/9.webp', alt: 'Sunset over the Himalayan ridges', caption: 'Sundown', wide: true },
-  { src: '/gallery/8.webp', alt: 'Stone wall with hanging greenery beside the dining tables', caption: 'Next door at dinner' },
+// "About Paakuyi Bar". icon: cocktail, spirits, music or lounge.
+export const about = {
+  title: 'A warm corner for the evening',
+  text: 'Paakuyi Bar invites you to unwind in a cozy and sophisticated setting, where every sip tells a story. From classic favorites to innovative creations, our bar is the perfect place to relax and enjoy.',
+  features: [
+    { icon: 'cocktail', label: 'Signature Cocktails' },
+    { icon: 'spirits', label: 'Premium Spirits' },
+    { icon: 'music', label: 'Live Music' },
+    { icon: 'lounge', label: 'Chill Vibes' },
+  ],
+};
+
+// "Our Signature Drinks". name must match a drink in lib/bardata.js: its price comes from the menu.
+export const signatures = [
+  { name: 'Saven Youth', blurb: 'A refreshing blend of citrus and herbs.', image: '/bar-menu-images/quenchers.webp' },
+  { name: 'Blood Line Bianco', blurb: 'A bold mix of berry and citrus.', image: '/bar-menu-images/mocktail.webp' },
+  { name: 'Leaf & London', blurb: 'A smooth fusion of herbs and gin.', image: '/bar-menu-images/spirits.webp' },
+  { name: 'Paakuyi Elixir', blurb: 'An exclusive blend for the connoisseurs.', image: '/images/bar-hero-cut.webp' },
 ];
+
+export const menuTeaser = {
+  title: ['The Paakuyi', 'Menu Book'],
+  text: 'Explore our curated selection of beverages, crafted with passion and served with elegance.',
+};
+
+// "The Experience" photos
+export const experience = {
+  title: 'Glow, Timber and Open Sky',
+  text: 'Whether indoors or under the stars, Paakuyi Bar promises a memorable experience.',
+  photos: [
+    { src: '/images/bar.webp', alt: 'The bar counter, lit from below, with arched bottle shelves' },
+    { src: '/images/bar.jpg', alt: 'Lounge with green sofas and a pool table' },
+    { src: '/images/terrace.jpg', alt: 'Open-air terrace overlooking the mountains' },
+    { src: '/images/lounge.jpg', alt: 'Timber-framed lounge with tables by the windows' },
+  ],
+};

@@ -63,3 +63,24 @@
     animation-duration: 1ms; animation-delay: 0ms; animation-iteration-count: 1;
   }
 }
+
+/* Full-page menu fades and lifts in */
+.overlayIn { animation: overlayIn 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+@keyframes overlayIn { from { opacity: 0; transform: translateY(18px); } }
+
+/* Bar page hero: smoke curling up from the glass */
+.smoke { animation: smoke 6s ease-in-out infinite; transform-origin: bottom center; }
+.smoke2 { animation: smoke 7.5s ease-in-out 1.6s infinite; transform-origin: bottom center; }
+@keyframes smoke {
+  0% { opacity: 0; transform: translateY(18px) scaleY(0.8); }
+  30% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-46px) scaleY(1.15) skewX(-8deg); }
+}
+
+/* Candle flame flicker beside the menu book */
+.flame { animation: flame 1.8s ease-in-out infinite alternate; transform-origin: bottom center; }
+@keyframes flame { 50% { transform: scale(0.92, 1.06) rotate(-2deg); } 100% { transform: scale(1.04, 0.95) rotate(2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlayIn, .smoke, .smoke2, .flame { animation: none; }
+}
