@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Hand, X } from 'lucide-react';
 import DrinkArt from './DrinkArt';
@@ -7,14 +7,25 @@ import { barMenu, rupees } from '@/lib/bardata';
 import s from './menuBook.module.css';
 
 // How much fits on one page, in rem, and an estimate of each row's height.
-// The photo sits centred at the bottom of each page, so the list gets the full width above it.
-const PAGE_REM = 25.5;
+// Each category gets a spread: its picture fills the left page and its items fill the right page.
+// Drinks that share a picture (all the coffees, all the whiskeys...) go on one page together.
+// A long group uses a tighter layout, and the list shrinks a little if it still needs to (see ItemsList).
+const PAGE_REM = 35;
+const FIT_REM = 41; // the most a page may hold before the group continues on the next spread
 const HEADING_REM = 3.1;
+const DENSE_HEADING_REM = 2.4;
 const lines = (text, perLine) => Math.max(1, Math.ceil(text.length / perLine));
-const rowRem = (item, cat) => {
-  const nameChars = priceColumns(cat).length > 1 ? 24 : 32;
-  return 0.6 + lines(item.name, nameChars) * 1.35 + (item.desc ? Math.min(3, lines(item.desc, 62)) * 1.05 : 0);
-};
+const nameLines = (item, cat) => lines(item.name, priceColumns(cat).length > 1 ? 24 : 32);
+const rowRem = (item, cat) => 0.6 + nameLines(item, cat) * 1.35 + (item.desc ? Math.min(3, lines(item.desc, 62)) * 1.05 : 0);
+const denseRowRem = (item, cat) => 0.24 + nameLines(item, cat) * 1.35 + (item.desc ? Math.min(2, lines(item.desc, 62)) * 1.05 : 0);
+
+// Title for a picture page that shows several categories
+function groupTitle(chapter, image) {
+  const name = image?.split('/').pop().replace('.webp', '');
+  const titles = { coffee: 'Coffee', whiskey: 'Whiskey', spirits: 'Spirits', wine: 'Wines', tea: 'Tea', beer: 'Beers', shake: 'Shakes', quenchers: 'Quenchers' };
+  if (name === 'mocktail') return chapter.title === 'Cocktails' ? 'Cocktails' : 'Mocktails & Ice Tea';
+  return titles[name] ?? chapter.title;
+}
 const OPEN_MS = 1100;
 
 function pagePicture(blocks) {
@@ -40,28 +51,53 @@ function priceColumns(cat) {
 
 function paginate(menu) {
   // Like a real book: the inside of the cover on the left, the title page on the right,
-  // and the menu starts when you turn to the next page.
+  // then one spread per category: the picture on the left page, the items on the right page.
   const pages = [{ type: 'inside' }, { type: 'intro' }];
   const chapterStart = [];
   menu.chapters.forEach((chapter, ci) => {
+    const itemPages = [];
     let page;
-    const newPage = () => { page = { type: 'items', chapter: chapter.title, blocks: [], used: 0 }; pages.push(page); };
-    chapterStart[ci] = pages.length;
+    let groupKey;
+    const newPage = () => { page = { type: 'items', chapter: chapter.title, blocks: [], used: 0, normal: 0 }; itemPages.push(page); };
     chapter.categories.forEach((cat) => {
-      newPage();
+      // A new page only when the picture changes: every coffee category shares one page, and so on.
+      const key = cat.image ?? cat.title;
+      if (!page || (key !== groupKey && !cat.samePage)) newPage();
+      groupKey = key;
       let headed = false;
       cat.items.forEach((item, ii) => {
-        if (page.used + rowRem(item, cat) + (headed ? 0 : HEADING_REM) > PAGE_REM + 1e-6) { newPage(); headed = false; }
-        if (!headed) { page.blocks.push({ type: 'heading', cat, cont: ii > 0 }); page.used += HEADING_REM; headed = true; }
+        if (page.used + denseRowRem(item, cat) + (headed ? 0 : DENSE_HEADING_REM) > FIT_REM + 1e-6) { newPage(); headed = false; }
+        if (!headed) {
+          page.blocks.push({ type: 'heading', cat, cont: ii > 0 });
+          page.used += DENSE_HEADING_REM; page.normal += HEADING_REM; headed = true;
+        }
         page.blocks.push({ type: 'item', item, cat });
-        page.used += rowRem(item, cat);
+        page.used += denseRowRem(item, cat); page.normal += rowRem(item, cat);
       });
     });
+    itemPages.forEach((ip) => { ip.dense = ip.normal > PAGE_REM; });
+    chapterStart[ci] = pages.length;
+    itemPages.forEach((ip) => {
+      ip.picture = pagePicture(ip.blocks);
+      const heads = ip.blocks.filter((b) => b.type === 'heading');
+      pages.push({
+        type: 'picture', chapter: chapter.title, picture: ip.picture,
+        title: heads.length === 1 ? heads[0].cat.title : groupTitle(chapter, heads[0]?.cat.image),
+        tagline: heads.length === 1 ? heads[0].cat.tagline : null,
+        names: heads.length > 1 ? heads.map((h) => h.cat.title) : null,
+        cont: heads[0]?.cont,
+      });
+      pages.push(ip);
+    });
   });
-  pages.forEach((p) => { if (p.type === 'items') p.picture = pagePicture(p.blocks); });
   pages.push({ type: 'end' });
   if (pages.length % 2) pages.push({ type: 'back' });
-  return { pages, chapterStart };
+  pages.forEach((p, i) => { p.no = i; });
+
+  // Phones show one page at a time: no inside cover, no separate picture pages (the picture goes under the list).
+  const mobilePages = pages.filter((p) => !['inside', 'picture', 'back'].includes(p.type));
+  const mobileStart = chapterStart.map((i) => mobilePages.indexOf(pages[i + 1]));
+  return { pages, chapterStart, mobilePages, mobileStart };
 }
 
 /* ---------- Decorative SVGs: Flourish, Brass Corner, Topographic Lines ---------- */
@@ -108,12 +144,35 @@ function TopoPattern() {
   );
 }
 
+/* ---------- The list on a page: shrinks a little if it is taller than the page ---------- */
+function FitList({ fixed, children }) {
+  const box = useRef(null);
+  const list = useRef(null);
+  const [zoom, setZoom] = useState(1);
+  useLayoutEffect(() => {
+    if (!fixed || !box.current || !list.current) return;
+    const fit = () => {
+      const need = list.current.scrollHeight;
+      const room = box.current.clientHeight;
+      setZoom(need > room ? Math.max(0.7, room / need) : 1);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+  }, [fixed]);
+  if (!fixed) return <ul className="relative mt-1 flex flex-col">{children}</ul>;
+  return (
+    <div ref={box} className="relative mt-1 min-h-0 flex-1 overflow-hidden">
+      <ul ref={list} className="flex flex-col" style={zoom < 1 ? { zoom } : undefined}>{children}</ul>
+    </div>
+  );
+}
+
 /* ---------- One menu line ---------- */
-function ItemRow({ item, cat, i, animate, fixed }) {
+function ItemRow({ item, cat, i, animate, dense }) {
   const cols = priceColumns(cat);
   return (
     <li style={{ '--d': `${i * 55}ms` }}
-      className={`group/row py-[0.3rem] ${animate ? s.itemIn : ''}`}>
+      className={`group/row ${dense ? 'py-[0.12rem]' : 'py-[0.3rem]'} ${animate ? s.itemIn : ''}`}>
       <div className="flex items-end gap-2">
         <span className="min-w-0 overflow-hidden">
           <span className={`block font-heading text-[1.02rem] leading-[1.35rem] text-pine transition-colors group-hover/row:text-gold-dark ${animate ? s.nameRise : ''}`}>
@@ -127,22 +186,21 @@ function ItemRow({ item, cat, i, animate, fixed }) {
           </span>
         ))}
       </div>
-      {item.desc && <p className="line-clamp-3 pr-2 text-[0.72rem] italic leading-[1.05rem] text-pine/60">{item.desc}</p>}
+      {item.desc && <p className={`${dense ? 'line-clamp-2' : 'line-clamp-3'} pr-2 text-[0.72rem] italic leading-[1.05rem] text-pine/60`}>{item.desc}</p>}
     </li>
   );
 }
 
 /* ---------- Page illustration / photo ---------- */
 function PagePicture({ picture, animate }) {
+  // Phones only: the category picture under the list.
   return (
-    <div className={`relative mx-auto mt-3 size-[9rem] shrink-0 ${animate ? s.pictureIn : ''}`}>
-      <span aria-hidden className="absolute -inset-1.5 rounded-full border border-dashed border-gold-dark/35" />
+    <div className={`relative mt-4 h-64 w-full ${animate ? s.pictureIn : ''}`}>
       {picture.image ? (
-        <span className="absolute inset-0 overflow-hidden rounded-full shadow-[0_10px_24px_-8px_rgba(11,42,29,0.55)] ring-2 ring-gold-dark/50 ring-offset-2 ring-offset-[#f7f0e2]">
-          <Image src={picture.image} alt={picture.label} fill sizes="144px" className="object-cover" />
-        </span>
+        <Image src={picture.image} alt={picture.label} fill sizes="(min-width: 1024px) 420px, 90vw"
+          className="object-contain object-bottom drop-shadow-[0_14px_18px_rgba(11,42,29,0.22)]" />
       ) : (
-        <DrinkArt kind={picture.kind} className="size-full p-4 text-gold-dark" />
+        <DrinkArt kind={picture.kind} className="mx-auto h-full text-gold-dark" />
       )}
     </div>
   );
@@ -268,6 +326,50 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
     );
   }
 
+  const folio = (
+    <div className={`relative mt-2 flex items-center gap-3 text-pine/45 ${side === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
+      <span className="font-display text-base italic tabular-nums">{String(page.no ?? number).padStart(2, '0')}</span>
+      <span aria-hidden className="h-px w-8 bg-gold-dark/30" />
+      <span className="text-[0.55rem] uppercase tracking-[0.3em]">Paakuyi Bar</span>
+    </div>
+  );
+
+  // Left page of a category spread: the picture fills the page
+  if (page.type === 'picture') {
+    return (
+      <div className={`${frame} flex flex-col px-7 pb-5 pt-6 sm:px-9`}>
+        {pageBorder}
+        <p className="relative flex items-center gap-2.5 text-[0.62rem] font-semibold uppercase tracking-[0.34em] text-gold-dark">
+          <span aria-hidden className="size-1.5 rotate-45 bg-gold-dark/70" />
+          {page.chapter}
+        </p>
+        <div className={`relative mt-4 min-h-0 flex-1 ${animate ? s.pictureIn : ''}`}>
+          <span aria-hidden className="absolute inset-x-10 bottom-0 h-6 rounded-[50%] bg-pine/15 blur-md" />
+          {page.picture.image ? (
+            <Image src={page.picture.image} alt={page.picture.label} fill sizes="(min-width: 1024px) 460px, 90vw"
+              className="object-contain object-bottom drop-shadow-[0_18px_22px_rgba(11,42,29,0.25)]" />
+          ) : (
+            <DrinkArt kind={page.picture.kind} className="mx-auto h-full text-gold-dark" />
+          )}
+        </div>
+        <div className="relative mt-5 text-center">
+          <h3 className="font-display text-[2rem] font-medium leading-tight text-pine">
+            {page.title}
+            {page.cont && <span className="ml-2 text-lg italic text-pine/50">continued</span>}
+          </h3>
+          {page.tagline && <p className="mt-1 font-script text-2xl text-gold-dark">{page.tagline}</p>}
+          {page.names && (
+            <p className="mx-auto mt-2 max-w-sm text-[0.6rem] font-semibold uppercase leading-5 tracking-[0.24em] text-gold-dark">
+              {page.names.join('  ·  ')}
+            </p>
+          )}
+          <Flourish className="mx-auto mt-2 w-32 text-gold-dark/55" />
+        </div>
+        {folio}
+      </div>
+    );
+  }
+
   let rowIndex = 0;
   return (
     <div className={`${frame} flex flex-col px-7 pb-5 pt-6 sm:px-9`}>
@@ -282,9 +384,9 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
         <span className="text-[0.55rem] uppercase tracking-[0.28em] text-pine/40">The Uttrayan</span>
       </div>
 
-      <ul className="relative mt-1 flex flex-1 flex-col">
+      <FitList fixed={fixed}>
         {page.blocks.map((b) => b.type === 'heading' ? (
-          <li key={`h-${b.cat.title}`} className={`flex flex-col justify-end pb-1 ${fixed ? 'h-[3.1rem]' : 'pt-4'}`}>
+          <li key={`h-${b.cat.title}`} className={`flex flex-col justify-end pb-1 ${!fixed ? 'pt-4' : page.dense ? 'h-[2.4rem]' : 'h-[3.1rem]'}`}>
             <h3 className="truncate font-heading text-[1.08rem] uppercase leading-tight tracking-[0.1em] text-pine">
               {b.cat.title}
               {b.cont && <span className="ml-2 font-display text-sm normal-case italic tracking-normal text-pine/50">continued</span>}
@@ -299,18 +401,15 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
             </span>
           </li>
         ) : (
-          <ItemRow key={`i-${b.cat.title}-${b.item.name}`} item={b.item} cat={b.cat} i={rowIndex++} animate={animate} fixed={fixed} />
+          <ItemRow key={`i-${b.cat.title}-${b.item.name}`} item={b.item} cat={b.cat} i={rowIndex++} animate={animate} dense={fixed && page.dense} />
         ))}
-      </ul>
+      </FitList>
 
-      <PagePicture picture={page.picture} animate={animate} />
+      {fixed
+        ? !page.dense && <Flourish className="relative mx-auto mb-1 mt-2 w-28 shrink-0 text-gold-dark/45" />
+        : <PagePicture picture={page.picture} animate={animate} />}
 
-      {/* Folio footer */}
-      <div className={`relative mt-2 flex items-center gap-3 text-pine/45 ${side === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
-        <span className="font-display text-base italic tabular-nums">{String(number).padStart(2, '0')}</span>
-        <span aria-hidden className="h-px w-8 bg-gold-dark/30" />
-        <span className="text-[0.55rem] uppercase tracking-[0.3em]">Paakuyi Bar</span>
-      </div>
+      {folio}
     </div>
   );
 }
@@ -380,7 +479,7 @@ function Cover({ onOpen, className = '' }) {
 
 /* ---------- The book ---------- */
 export default function MenuBook() {
-  const { pages, chapterStart } = useMemo(() => paginate(barMenu), []);
+  const book = useMemo(() => paginate(barMenu), []);
   const [phase, setPhase] = useState('closed');
   const [wide, setWide] = useState(true);
   const [at, setAt] = useState(0);
@@ -397,8 +496,10 @@ export default function MenuBook() {
   }, []);
 
   // Phones show one page at a time and skip the inside cover and the blank back page.
-  const first = wide ? 0 : 1;
-  const last = wide ? pages.length / 2 - 1 : pages.findIndex((p) => p.type === 'end');
+  const pages = wide ? book.pages : book.mobilePages;
+  const chapterStart = book.chapterStart; // page numbers, as printed in the index
+  const first = 0;
+  const last = wide ? pages.length / 2 - 1 : pages.length - 1;
 
   const goTo = useCallback((to) => {
     if (phase !== 'open' || flip || to === at || to < first || to > last) return;
@@ -407,11 +508,11 @@ export default function MenuBook() {
     else { setDir(d); setAt(to); }
   }, [phase, flip, at, first, last, wide]);
 
-  const jumpToChapter = (ci) => goTo(wide ? Math.floor(chapterStart[ci] / 2) : chapterStart[ci]);
+  const jumpToChapter = (ci) => goTo(wide ? Math.floor(chapterStart[ci] / 2) : book.mobileStart[ci]);
 
   const open = () => {
     if (phase !== 'closed') return;
-    setAt(wide ? 0 : 1); setPhase('opening');
+    setAt(0); setPhase('opening');
     timer.current = setTimeout(() => setPhase('open'), OPEN_MS);
   };
   const close = () => {
