@@ -101,8 +101,9 @@ export default function Services() {
               const currentRotate = from.rotate + (to.rotate - from.rotate) * eased;
 
               return (
-                <div
+                <a
                   key={service.title}
+                  href={service.href}
                   style={{
                     width: 'min(13rem, calc((100vw - 8rem) / 6))',
                     transform: `translate(calc(-50% + ${currentX}px), calc(-50% + ${currentY}px)) rotate(${currentRotate}deg)`,
@@ -132,7 +133,7 @@ export default function Services() {
                       </span>
                     </div>
                   </article>
-                </div>
+                </a>
               );
             })}
           </div>
@@ -149,10 +150,10 @@ export default function Services() {
 
         <Reveal className="grid gap-6 sm:grid-cols-2">
           {services.map((service) => (
-            <article
+            <a
               key={service.title}
-              aria-label={service.fullName}
-              className="open-card overflow-hidden rounded-[1.35rem] border-[5px] border-white bg-white shadow-xl"
+              href={service.href}
+              className="open-card block overflow-hidden rounded-[1.35rem] border-[5px] border-white bg-white shadow-xl"
             >
               <div className="relative h-60">
                 <Image
@@ -172,7 +173,7 @@ export default function Services() {
                   <ArrowRight className="size-4" />
                 </span>
               </div>
-            </article>
+            </a>
           ))}
         </Reveal>
       </div>

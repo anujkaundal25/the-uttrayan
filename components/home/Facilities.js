@@ -113,7 +113,7 @@ export default function Facilities() {
 
       <Reveal className="wrap relative z-10">
         {/* Header Row */}
-        <div className="mb-10 grid items-center gap-7 md:mb-12 lg:grid-cols-[1.45fr_0.95fr_auto]">
+        <div className="mb-10 grid items-center gap-7 md:mb-12 lg:grid-cols-[1.45fr_0.95fr]">
           <div>
             {/* Eyebrow */}
             <div className="flex items-center gap-3.5 text-[#132920]">
@@ -139,22 +139,11 @@ export default function Facilities() {
             Places to eat, unwind and take in the hills, all a few steps from
             your room.
           </p>
-
-          {/* CTA Pill Button */}
-          <a
-            href="/services"
-            className="group inline-flex w-fit items-center gap-3.5 rounded-full bg-[#0d241b] py-2 pl-6 pr-2 text-xs font-medium tracking-wide text-white shadow-sm transition duration-300 hover:bg-[#19382b] lg:mt-6"
-          >
-            <span>View All Services</span>
-            <span className="grid size-8 place-items-center rounded-full bg-[#faf8f0] text-[#0d241b] transition duration-300 group-hover:translate-x-0.5">
-              <ArrowRight className="size-4" aria-hidden />
-            </span>
-          </a>
         </div>
 
         {/* Bento Grid */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-[1.08fr_1fr_1fr] lg:grid-rows-[16.25rem_16.25rem]">
-          {facilities.map(([name, img, icon, text], i) => {
+          {facilities.map(([name, img, icon, text, href], i) => {
             const Icon = icons[icon] ?? Mountain;
             const isPrimary = i === 0;
             const layout = [
@@ -165,9 +154,10 @@ export default function Facilities() {
             ];
 
             return (
-              <article
+              <a
                 key={name}
-                className={`open-card group relative min-h-[17rem] overflow-hidden rounded-[1.5rem] bg-[#16221c] text-white shadow-sm ${
+                href={href}
+                className={`open-card group relative block min-h-[17rem] overflow-hidden rounded-[1.5rem] bg-[#16221c] text-white shadow-sm ${
                   isPrimary ? 'ring-2 ring-[#b7893a]/90' : ''
                 } ${layout[i] ?? ''}`}
               >
@@ -209,7 +199,7 @@ export default function Facilities() {
                     <ArrowRight className="size-4 stroke-[2]" aria-hidden />
                   </span>
                 </div>
-              </article>
+              </a>
             );
           })}
         </div>

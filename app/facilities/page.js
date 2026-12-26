@@ -4,7 +4,7 @@ import PageHero from '@/components/ui/PageHero';
 import EditorialRows from '@/components/ui/EditorialRows';
 import Gallery from '@/components/home/Gallery';
 import ContactCTA from '@/components/home/ContactCTA';
-import { facilities } from '@/lib/data';
+import { facilities, slugify } from '@/lib/data';
 
 export const metadata = {
   title: 'Facilities | The Uttrayan, Chakrata',
@@ -35,6 +35,7 @@ export default function FacilitiesPage() {
           heading="Spaces to share"
           intro="Every space is open to hotel guests. Ask the front desk about timings and private bookings."
           items={facilities.map(([name, img, , text]) => ({
+            id: slugify(name),
             title: name,
             text: more[name] ?? text,
             image: `/images/${img}`,

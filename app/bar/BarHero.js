@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { Play } from 'lucide-react';
 import { OpenMenuButton } from './MenuOverlay';
+import DrinkSlider from './DrinkSlider';
 import { GoldSwirl } from './Sections';
-import { barName, hero } from './content';
-import s from './menuBook.module.css';
+import { hero } from './content';
 
 export default function BarHero() {
   return (
@@ -41,16 +41,7 @@ export default function BarHero() {
           </div>
         </div>
 
-        {/* The glass on a dark marble coaster, with smoke curling up */}
-        <div className="rise relative mx-auto aspect-square w-full max-w-[34rem] [animation-delay:.25s]">
-          <svg aria-hidden viewBox="0 0 200 160" className="absolute left-[44%] top-[-4%] w-[38%] text-white/70">
-            <defs><filter id="smoke-blur"><feGaussianBlur stdDeviation="4" /></filter></defs>
-            <path className={s.smoke} d="M100 160 C 80 130, 125 110, 100 80 S 85 35, 110 5" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity=".5" filter="url(#smoke-blur)" />
-            <path className={s.smoke2} d="M110 160 C 135 128, 90 105, 118 75 S 130 30, 96 2" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity=".4" filter="url(#smoke-blur)" />
-          </svg>
-          <Image src="/images/bar-hero-cut.webp" alt={`A signature cocktail at ${barName}, garnished with orange`} fill priority
-            sizes="(min-width:1024px) 34rem, 90vw" className="object-contain object-bottom p-[8%] pb-[10%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]" />
-        </div>
+        <DrinkSlider />
       </div>
     </section>
   );

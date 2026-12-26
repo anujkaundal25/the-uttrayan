@@ -11,7 +11,7 @@ const icons = { events: PartyPopper, restaurant: UtensilsCrossed, bar: Wine, wed
 
 // One Services submenu card: picture on top, round icon badge on its edge, name and arrow below.
 // Renders a link when href is given, otherwise a button (used by Events to open its own submenu).
-// Hover opens a submenu and never closes it; a click opens or closes it.
+// Hovering the toggle opens its submenu and leaving it does not close it; a click opens or closes it.
 // If the pointer has just opened it by hovering, the first click keeps it open
 // (on touch screens a tap fires both, so one tap opens it).
 function useHoverOpen(isOpen, setOpen) {
@@ -208,7 +208,7 @@ export default function Header() {
                             </ul>
                           </>
                         ) : (
-                          <a href={itemHref(item)} onClick={closeMenu}
+                          <a href={itemHref(item)} onClick={closeMenu} onMouseEnter={() => setEventsOpen(false)}
                             className="block py-1.5 text-sm text-pine/75 transition hover:translate-x-1 hover:text-gold">
                             {item.label}
                           </a>
@@ -238,7 +238,7 @@ export default function Header() {
           <div className="absolute inset-0 bg-gradient-to-r from-pine/20 via-transparent to-night/30" />
 
           {/* Services submenu: image cards across the top of the picture, opened by hovering Services, opened or closed with its arrow. */}
-          {/* Hovering Events opens, and clicking it opens or closes, a second row with its three cards. */}
+          {/* Hovering Events opens, and clicking it opens or closes, a second row with its three cards. Hovering Restaurant or Bars hides that row. */}
           <div id="services-panel" inert={!subOpen}
             className={`absolute inset-x-0 top-0 hidden px-10 pt-10 transition-all duration-300 ease-out lg:block ${subOpen ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-4 opacity-0'}`}>
             <ul className="grid max-w-3xl grid-cols-3 gap-5">
@@ -248,7 +248,7 @@ export default function Header() {
                     <ServiceCard item={item} expanded={eventsOpen} controls="events-panel"
                       {...eventsToggle} />
                   ) : (
-                    <ServiceCard item={item} href={itemHref(item)} onClick={closeMenu} />
+                    <ServiceCard item={item} href={itemHref(item)} onClick={closeMenu} onMouseEnter={() => setEventsOpen(false)} />
                   )}
                 </li>
               ))}

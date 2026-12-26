@@ -1,14 +1,10 @@
-'use client';
-import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
-import Modal from '@/components/ui/Modal';
 import Reveal from '@/components/ui/Reveal';
 import { Eyebrow } from '@/components/ui/SectionHeading';
-import { posts } from '@/lib/data';
+import { posts, postHref } from '@/lib/blogdata';
 
 export default function Blog() {
-  const [post, setPost] = useState(null);
   const [featuredPost, ...otherPosts] = posts;
 
   return (
@@ -21,6 +17,10 @@ export default function Blog() {
               From Our Journal: Travel Tips, Stories &amp; More
             </h2>
           </div>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+          <a href="/blog" className="text-xs font-semibold uppercase tracking-wide text-pine underline decoration-gold-dark underline-offset-8 transition hover:text-gold-dark">
+            View all blogs
+          </a>
           <a
             href="/rooms"
             className="group inline-flex shrink-0 items-center gap-2 rounded-md bg-gold px-6 py-3 text-xs font-semibold uppercase tracking-wide text-night transition-all duration-300 hover:bg-night hover:text-gold"
@@ -31,6 +31,7 @@ export default function Blog() {
               aria-hidden
             />
           </a>
+          </div>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
@@ -50,32 +51,30 @@ export default function Blog() {
               </div>
 
               <h3 className="mt-5 text-2xl leading-tight text-[#f4b34d] transition-colors duration-300 group-hover/card:text-night sm:text-3xl">
-                {featuredPost.title}
+                <a href={postHref(featuredPost)} className="after:absolute after:inset-0 after:content-['']">{featuredPost.title}</a>
               </h3>
 
-              <ReadMore onClick={() => setPost(featuredPost)} />
+              <p className="mt-3 max-w-md text-sm leading-6 text-pine/80">{featuredPost.text}</p>
+              <ReadMore />
 
-              <button
-                type="button"
-                onClick={() => setPost(featuredPost)}
-                className="group relative mt-auto block aspect-[2.1/1] w-full overflow-hidden rounded-lg"
-                aria-label={`Read: ${featuredPost.title}`}
-              >
+              <div className="mt-auto pt-7">
+              <div className="relative aspect-[2.1/1] w-full overflow-hidden rounded-lg">
                 <Image
-                  src={`/images/${featuredPost.img}.jpg`}
-                  alt=""
+                  src={featuredPost.img}
+                  alt={featuredPost.alt}
                   fill
-                  sizes="(min-width: 1024px) 35vw, 100vw"
-                  className="object-cover transition duration-700 group-hover:scale-105"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover transition duration-700 group-hover/card:scale-105"
                 />
                 {/* Vertical editorial stamp */}
                 <span
                   aria-hidden
-                  className="absolute bottom-3 left-3 rounded-full border border-white/30 bg-night/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#f9f0df] backdrop-blur-sm transition-all duration-300 group-hover:bg-gold group-hover:text-night"
+                  className="absolute bottom-3 left-3 rounded-full border border-white/30 bg-night/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#f9f0df] backdrop-blur-sm transition-all duration-300 group-hover/card:bg-gold group-hover/card:text-night"
                 >
                   Featured Entry
                 </span>
-              </button>
+              </div>
+              </div>
             </article>
           )}
 
@@ -93,45 +92,33 @@ export default function Blog() {
                   {String(i + 2).padStart(2, '0')}
                 </span>
 
-                <button
-                  type="button"
-                  onClick={() => setPost(p)}
-                  className="group relative min-h-[12.5rem] w-[34%] shrink-0 overflow-hidden rounded-lg"
-                  aria-label={`Read: ${p.title}`}
-                >
+                <div className="relative min-h-[12.5rem] w-[34%] shrink-0 overflow-hidden rounded-lg">
                   <Image
-                    src={`/images/${p.img}.jpg`}
-                    alt=""
+                    src={p.img}
+                    alt={p.alt}
                     fill
                     sizes="(min-width: 1024px) 16vw, 34vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
+                    className="object-cover transition duration-700 group-hover/card:scale-105"
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-0 border border-white/0 transition-all duration-500 group-hover:inset-2 group-hover:rounded-md group-hover:border-white/50"
+                    className="absolute inset-0 border border-white/0 transition-all duration-500 group-hover/card:inset-2 group-hover/card:rounded-md group-hover/card:border-white/50"
                   />
-                </button>
+                </div>
 
                 <div className="flex min-w-0 flex-col items-start justify-center pr-6">
                   <PostMeta post={p} />
                   <h3 className="mt-3 line-clamp-2 text-lg leading-tight text-night transition-colors duration-300 group-hover/card:text-gold-dark sm:text-xl">
-                    {p.title}
+                    <a href={postHref(p)} className="after:absolute after:inset-0 after:content-['']">{p.title}</a>
                   </h3>
-                  <ReadMore onClick={() => setPost(p)} />
+                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-pine/80">{p.text}</p>
+                  <ReadMore />
                 </div>
               </article>
             ))}
           </div>
         </div>
       </Reveal>
-
-      {post && (
-        <Modal title={post.title} onClose={() => setPost(null)}>
-          <p className="leading-7">
-            {post.text} {post.more}
-          </p>
-        </Modal>
-      )}
     </section>
   );
 }
@@ -150,22 +137,15 @@ function PostMeta({ post }) {
   );
 }
 
-function ReadMore({ onClick }) {
+// Only the visible cue: the whole card opens the post through its title link.
+function ReadMore() {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group/btn mt-3 inline-flex items-center gap-2 text-[11px] font-medium text-pine transition hover:text-gold-dark"
+    <span
+      aria-hidden
+      className="mt-5 inline-flex w-fit items-center gap-2.5 rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pine/20 transition-colors duration-300 group-hover/card:bg-gold group-hover/card:text-night"
     >
-      <span className="relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-gold-dark after:transition-all after:duration-300 group-hover/btn:after:w-full">
-        Read more
-      </span>
-      <span className="grid size-5 place-items-center rounded-full border border-pine/20 transition-all duration-300 group-hover/btn:border-gold group-hover/btn:bg-gold group-hover/btn:text-night">
-        <ArrowUpRight
-          className="size-3 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-          aria-hidden
-        />
-      </span>
-    </button>
+      Read more
+      <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5" />
+    </span>
   );
 }

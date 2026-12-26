@@ -1,12 +1,17 @@
-'use client';
-import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ArrowDown, Mountain, Utensils, Luggage, Mail, Phone, MapPin } from 'lucide-react';
-import { posts, contact, mail } from '@/lib/data';
+import { contact, mail } from '@/lib/data';
+import { posts, postHref } from '@/lib/blogdata';
 import { Sprig } from '../about/Decor';
 
 const CREAM = 'bg-[#f6f0e4]';
 const tagIcons = { Views: Mountain, Dining: Utensils, Travel: Luggage };
+
+// The icon of a post's category.
+export function TagIcon({ tag, className }) {
+  const Icon = tagIcons[tag] ?? Mountain;
+  return <Icon className={className} aria-hidden />;
+}
 
 // Small gold label followed by a short rule.
 function Kicker({ children, light = false }) {
@@ -19,41 +24,27 @@ function Kicker({ children, light = false }) {
 }
 
 // A title whose last word is set in gold italics, like "An evening on the balcony".
-function SplitTitle({ text, light = false, className = '' }) {
+export function SplitTitle({ text, light = false, className = '', as: Tag = 'h2' }) {
   const words = text.split(' ');
   const last = words.pop();
   return (
-    <h2 className={`font-display font-medium leading-[1.05] ${light ? 'text-white' : 'text-night'} ${className}`}>
+    <Tag className={`font-display font-medium leading-[1.05] ${light ? 'text-white' : 'text-night'} ${className}`}>
       {words.join(' ')} <em className={light ? 'text-gold' : 'text-gold-dark'}>{last}</em>
-    </h2>
+    </Tag>
   );
 }
 
-// The rest of a post, opened in place by its "Read more" button.
-function ReadMore({ post, id }) {
-  const [open, setOpen] = useState(false);
+// The "Read more" pill. The whole card opens the post through its title link, so this is only the visible cue.
+function ReadMore() {
   return (
-    <>
-      <div id={id} className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="overflow-hidden" inert={!open}>
-          <p className="pt-3 leading-7 text-pine/80">{post.more}</p>
-        </div>
-      </div>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="fill-btn mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dark/60 px-5 py-2 text-sm text-pine [--fill:var(--color-pine)] hover:text-gold"
-      >
-        {open ? 'Show less' : 'Read more'} <ArrowRight className={`size-4 transition-transform ${open ? '-rotate-90' : ''}`} aria-hidden />
-      </button>
-    </>
+    <span aria-hidden className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dark/60 px-5 py-2 text-sm text-pine transition group-hover:bg-pine group-hover:text-gold">
+      Read more <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+    </span>
   );
 }
 
 // Wavy cream edge with a thin gold line, along the bottom of a dark section.
-function Wave() {
+export function Wave() {
   return (
     <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden className="absolute inset-x-0 bottom-0 block h-16 w-full md:h-24">
       <path fill="#f6f0e4" d="M0 70C180 120 360 20 620 50S1080 120 1440 30V120H0Z" />
@@ -97,55 +88,54 @@ export function FeaturedStory() {
   if (!post) return null;
   return (
     <section id="stories" className={`relative overflow-hidden ${CREAM} pb-12 pt-12 md:pt-16`}>
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <a href={postHref(post)} className="group wrap grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div>
           <Kicker>Stay inspired</Kicker>
           <SplitTitle text={post.title} className="mt-5 text-5xl md:text-6xl" />
           <p className="mt-5 max-w-md text-lg leading-8 text-pine/80">{post.text}</p>
-          <div className="max-w-md"><ReadMore post={post} id="featured-more" /></div>
+          <ReadMore />
         </div>
         <div className="relative">
           <Sprig className="pointer-events-none absolute -left-10 -top-6 z-10 hidden h-48 w-28 text-[#6f7b4f] lg:block" />
           <div className="relative aspect-[16/10] overflow-hidden rounded-[2.5rem_7rem_2.5rem_2.5rem] shadow-2xl shadow-pine/25">
-            <Image src={`/images/${post.img}.jpg`} alt={post.title} fill sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" />
+            <Image src={post.img} alt={post.alt} fill sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" />
           </div>
           <span className="absolute -right-3 -top-6 grid size-24 place-items-center rounded-full border-4 border-[#f6f0e4] bg-pine text-center text-xs uppercase leading-tight tracking-[0.15em] text-gold shadow-xl">
             <span><Mountain className="mx-auto mb-1 size-5" aria-hidden />{post.tag}</span>
           </span>
         </div>
-      </div>
+      </a>
     </section>
   );
 }
 
-/* 3. The other posts as cards with a category chip. */
-export function StoryCards() {
-  const [, ...rest] = posts;
+/* 3. Posts as cards with a category chip: all but the featured one, or the given items. heading: optional title above. */
+export function StoryCards({ items = posts.slice(1), heading }) {
   return (
     <section aria-label="More stories" className={`${CREAM} pb-20 pt-6`}>
+      {heading && <SplitTitle text={heading} className="wrap mb-10 text-5xl" />}
       <ul className="wrap grid gap-8 md:grid-cols-2">
-        {rest.map((post) => {
-          const Icon = tagIcons[post.tag] ?? Mountain;
-          return (
-            <li key={post.title} className="relative overflow-hidden rounded-3xl border border-gold-dark/20 bg-white/70 shadow-lg shadow-pine/10">
+        {items.map((post) => (
+            <li key={post.title} className="group relative overflow-hidden rounded-3xl border border-gold-dark/20 bg-white/70 shadow-lg shadow-pine/10">
               <div className="relative aspect-[16/9]">
-                <Image src={`/images/${post.img}.jpg`} alt={post.title} fill sizes="(min-width:768px) 45vw, 100vw" className="object-cover" />
+                <Image src={post.img} alt={post.alt} fill sizes="(min-width:768px) 45vw, 100vw" className="object-cover" />
                 <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-sm text-pine shadow">
-                  <Icon className="size-4 text-gold-dark" aria-hidden />{post.tag}
+                  <TagIcon tag={post.tag} className="size-4 text-gold-dark" />{post.tag}
                 </span>
               </div>
-              <div className="relative p-7">
+              <div className="p-7">
                 {/* Faint mountain line drawing in the corner */}
                 <svg viewBox="0 0 120 50" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden className="absolute bottom-5 right-6 h-10 w-24 text-gold-dark/40">
                   <path d="M2 48 34 14 52 32 74 6 118 48" strokeLinejoin="round" />
                 </svg>
-                <h3 className="font-display text-3xl font-medium text-night">{post.title}</h3>
+                <h3 className="font-display text-3xl font-medium text-night">
+                  <a href={postHref(post)} className="after:absolute after:inset-0 after:content-['']">{post.title}</a>
+                </h3>
                 <p className="mt-2 text-pine/80">{post.text}</p>
-                <ReadMore post={post} id={`more-${post.img}`} />
+                <ReadMore />
               </div>
             </li>
-          );
-        })}
+        ))}
       </ul>
     </section>
   );

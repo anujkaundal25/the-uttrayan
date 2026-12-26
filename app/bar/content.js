@@ -8,6 +8,16 @@ export const hero = {
   text: 'An elegant space to relax, connect and indulge in handcrafted cocktails, premium spirits and delightful conversations.',
 };
 
+// The drinks that slide across the top of the page. Use photos with a transparent background, from /public.
+// name: only a label for this list, not shown. smoke: smoke rises from the glass. softEdges: fades the photo's edges, for photos cut off at the side.
+export const heroDrinks = [
+  { name: 'Old Fashioned', image: '/images/bar-hero-cut.webp', alt: 'An Old Fashioned at Paakuyi Bar, garnished with orange', smoke: true },
+  { name: 'Mocktails', image: '/bar-menu-images/mocktail.webp', alt: 'A red mocktail in a stemmed glass with a slice of orange' },
+  { name: 'Fresh Coffee', image: '/bar-menu-images/coffee.webp', alt: 'A cup of coffee with latte art, coffee beans and chocolate' },
+  { name: 'Gin & Martinis', image: '/bar-menu-images/spirits.webp', alt: 'A martini with olives beside a bottle of gin' },
+  { name: 'Quenchers', image: '/bar-menu-images/quenchers.webp', alt: 'A tall green apple and mint cooler over ice', softEdges: true },
+];
+
 // "About Paakuyi Bar". icon: cocktail, spirits, music or lounge.
 export const about = {
   title: 'A warm corner for the evening',

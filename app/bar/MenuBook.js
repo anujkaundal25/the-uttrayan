@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { BookOpen, ChefHat, Soup, UtensilsCrossed, X } from 'lucide-react';
+import { BookOpen, ChefHat, Pointer, Soup, UtensilsCrossed, X } from 'lucide-react';
 import DrinkArt from './DrinkArt';
 import { barMenu, rupees } from '@/lib/bardata';
 import { contact } from '@/lib/data';
@@ -481,6 +481,19 @@ function Page({ page, number, side, animate, onJump, chapterStart, fixed = true 
   );
 }
 
+/* The bright "Open the Menu" button on a closed cover: gold, with rings spreading out and a tapping hand.
+   Only the visible cue: the whole cover is the button. */
+function OpenHint({ className = '' }) {
+  return (
+    <span className={`${s.hint} ${s.hintRing} flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-white bg-gold px-6 py-3 text-sm font-bold uppercase tracking-[0.12em] text-night transition-colors group-hover:bg-white ${className}`}>
+      <BookOpen className="size-5" aria-hidden /> Open the Menu
+      <span aria-hidden className={`${s.tap} absolute -bottom-5 -right-2 grid size-9 place-items-center rounded-full bg-night text-gold shadow-lg`}>
+        <Pointer className="size-5" />
+      </span>
+    </span>
+  );
+}
+
 /* ---------- The Uttrayan Leather & Brass Cover ---------- */
 export function Cover({ onOpen, className = '' }) {
   const menu = useMenu();
@@ -497,9 +510,7 @@ export function Cover({ onOpen, className = '' }) {
           <Image src={menu.coverImage} alt="" fill sizes="(min-width: 1024px) 500px, 90vw" className="object-cover" />
           <span aria-hidden className="absolute inset-y-0 left-0 w-9 bg-linear-to-r from-black/35 via-black/10 to-transparent" />
           <span aria-hidden className="absolute inset-0 rounded-xl rounded-l-md shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]" />
-          <span className={`${s.hint} absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-gold/50 bg-pine px-6 py-3 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-gold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] transition group-hover:bg-night`}>
-            <BookOpen className="size-4" aria-hidden /> Open the Menu
-          </span>
+          <OpenHint className="absolute bottom-9 left-1/2 -translate-x-1/2" />
         </>
       ) : (<>
       {/* Topographic contour motif */}
@@ -520,7 +531,7 @@ export function Cover({ onOpen, className = '' }) {
       <BrassCorner className="right-7 bottom-7 rotate-180" />
       <BrassCorner className="left-7 bottom-7 -rotate-90" />
 
-      <span className="relative flex h-full flex-col items-center justify-center px-12 text-center">
+      <span className="relative flex h-full flex-col items-center justify-center px-12 pb-5 text-center">
         {/* Hotel Crest Header */}
         <span className="text-[0.62rem] font-semibold uppercase tracking-[0.52em] text-gold/85">
           The Uttrayan
@@ -530,13 +541,13 @@ export function Cover({ onOpen, className = '' }) {
         </span>
 
         {/* Center Medallion */}
-        <span className="relative mt-5 grid size-20 place-items-center rounded-full border border-gold/65 bg-[#0a2419]/60 shadow-[0_0_55px_rgba(253,203,69,0.22)] transition duration-700 group-hover:scale-105 group-hover:rotate-6">
+        <span className="relative mt-3 grid size-14 place-items-center sm:mt-4 sm:size-16 rounded-full border border-gold/65 bg-[#0a2419]/60 shadow-[0_0_55px_rgba(253,203,69,0.22)] transition duration-700 group-hover:scale-105 group-hover:rotate-6">
           <span aria-hidden className="absolute inset-2 rounded-full border border-dashed border-gold/35" />
-          <Art kind="cocktail" className="size-10 text-gold" />
+          <Art kind="cocktail" className="size-8 text-gold" />
         </span>
 
         {/* Bar Title */}
-        <span className="mt-5 font-display text-5xl font-medium leading-none tracking-tight text-[#f6ecd6] sm:text-6xl">
+        <span className="mt-3 font-display text-5xl font-medium leading-none tracking-tight text-[#f6ecd6] sm:mt-4 sm:text-6xl">
           {menu.cover.title}
         </span>
         <span className="mt-2.5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.7em] text-gold">
@@ -545,12 +556,10 @@ export function Cover({ onOpen, className = '' }) {
           <span aria-hidden className="h-px w-5 bg-gold/50" />
         </span>
 
-        <Flourish className="mt-4 w-44 text-gold/70" />
-        <span className="mt-3 font-script text-2xl text-gold/90">{menu.tagline}</span>
+        <Flourish className="mt-3 w-44 text-gold/70" />
+        <span className="mt-2 font-script text-2xl leading-tight text-gold/90">{menu.tagline}</span>
 
-        <span className={`${s.hint} mt-6 flex items-center gap-2 whitespace-nowrap rounded-full border border-gold/50 bg-pine px-6 py-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-gold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] transition group-hover:bg-night`}>
-          <BookOpen className="size-4" aria-hidden /> Open the Menu
-        </span>
+        <OpenHint className="relative mt-4" />
       </span>
       </>)}
     </button>
