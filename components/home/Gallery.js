@@ -1,6 +1,3 @@
-'use client';
-
-import { useState } from 'react';
 import Image from 'next/image';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Reveal from '@/components/ui/Reveal';
@@ -17,62 +14,49 @@ const photos = [
   { src: '10.webp', alt: 'Flower-decorated venue ready for a celebration', tilt: 'rotate-2' },
 ];
 
-const VISIBLE_COUNT = 5;
+// The row is three identical sets. It glides from the second set to the third (gallerySlide in
+// globals.css) and restarts there unseen, so the last photo always runs on into the first.
+const slides = [0, 1, 2].flatMap((set) =>
+  photos.map((photo, index) => ({ ...photo, set, lift: index % 2 === 0 ? '-translate-y-2' : 'translate-y-2' }))
+);
 
 export default function Gallery() {
-  const [startIndex, setStartIndex] = useState(0);
-  const maxStart = Math.max(0, photos.length - VISIBLE_COUNT);
-
   return (
     <section id="gallery" className="overflow-hidden bg-mist py-20 md:py-28">
       <Reveal className="wrap">
         <SectionHeading eyebrow="A glimpse of The Uttrayan" title="Moments to remember" />
       </Reveal>
 
-      <Reveal
+      {/* Never stops for the mouse; pauses only when reached with the keyboard */}
+      <div
+        role="region"
         aria-label="Hotel photo gallery"
-        className="mt-4 overflow-hidden px-6 pb-8 pt-8 md:px-[max(calc((100vw-80rem)/2),2rem)]"
+        tabIndex={0}
+        className="group/gallery mt-4 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold"
       >
-        <div
-          className="flex gap-3 transition-transform duration-500 ease-out md:gap-2"
-          style={{
-            transform: `translateX(calc(-${startIndex} * (20% + 0.5rem)))`,
-          }}
-        >
-          {photos.map((photo, index) => (
-            <figure
-              key={photo.src}
-              tabIndex={0}
-              className={`open-card group relative h-64 w-52 shrink-0 border-[5px] border-white bg-white p-1 shadow-xl transition duration-500 hover:z-10 hover:rotate-0 hover:scale-105 focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:h-72 md:w-1/5 ${photo.tilt} ${index % 2 === 0 ? '-translate-y-2' : 'translate-y-2'}`}
-            >
-              <div className="relative size-full overflow-hidden">
-                <Image
-                  src={`/gallery/${photo.src}`}
-                  alt={photo.alt}
-                  fill
-                  sizes="(min-width: 768px) 20vw, 13rem"
-                  className="object-cover transition duration-700 group-hover:scale-110 group-focus-visible:scale-110"
-                />
-              </div>
-            </figure>
-          ))}
-        </div>
-      </Reveal>
-
-      {/* Pagination Dots (1 step per dot) */}
-      <div className="mt-2 flex justify-center gap-2.5">
-        {Array.from({ length: maxStart + 1 }, (_, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => setStartIndex(index)}
-            aria-label={`Show photo ${index + 1}`}
-            aria-current={startIndex === index ? 'true' : undefined}
-            className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
-              startIndex === index ? 'w-8 bg-gold' : 'w-2.5 bg-night/25 hover:bg-night/45'
-            }`}
-          />
-        ))}
+        <Reveal className="overflow-hidden px-6 py-8 motion-reduce:overflow-x-auto md:px-[max(calc((100vw-80rem)/2),2rem)]">
+          <div
+            className="flex animate-[gallerySlide_40s_linear_infinite] gap-3 [--set:calc(9*13.75rem)] group-focus-visible/gallery:[animation-play-state:paused] motion-reduce:animate-none md:gap-2 md:[--set:calc(9*(100%+0.5rem)/5)]"
+          >
+            {slides.map((photo) => (
+              <figure
+                key={`${photo.set}-${photo.src}`}
+                aria-hidden={photo.set === 1 ? undefined : true}
+                className={`group relative h-64 w-52 shrink-0 border-[5px] border-white bg-white p-1 shadow-xl transition duration-500 hover:z-10 hover:rotate-0 hover:scale-105 md:h-72 md:w-[calc((100%-2rem)/5)] ${photo.tilt} ${photo.lift}`}
+              >
+                <div className="relative size-full overflow-hidden">
+                  <Image
+                    src={`/gallery/${photo.src}`}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 768px) 20vw, 13rem"
+                    className="object-cover transition duration-700 group-hover:scale-110"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

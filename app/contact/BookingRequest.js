@@ -1,11 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Clock, X } from 'lucide-react';
-import { roomTypes, contact, mail } from '@/lib/data';
+import { roomTypes, contact } from '@/lib/data';
 import { PICK_ROOM_EVENT } from '@/lib/pickRoom';
 
 // Google Maps embed pinned on The Uttrayan (from Google Maps > Share > Embed a map).
 const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d970.8421160051279!2d77.89466366962196!3d30.661513452025503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390f350043c72efd%3A0xbf2d959372286130!2sThe%20Uttrayan!5e1!3m2!1sen!2sin!4v1798023979657!5m2!1sen!2sin';
+
+// Web3Forms emails each submission to the inbox this key was created for. The key is meant to be public.
+const WEB3FORMS_KEY = 'c0f88309-88b6-4f94-a8cf-a240b39fb095';
 
 // HOURS: placeholder times, replace with the hotel's real ones. closed: true shows a cross instead of a clock.
 const hours = [
@@ -22,6 +25,7 @@ const label = 'block text-sm font-semibold text-pine';
 export default function BookingRequest() {
   const [room, setRoom] = useState('');
   const [today, setToday] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
 
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10));
@@ -33,18 +37,36 @@ export default function BookingRequest() {
     return () => window.removeEventListener(PICK_ROOM_EVENT, onPick);
   }, []);
 
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const body = [
-      `Name: ${d.get('name')}`,
-      `Email: ${d.get('email')}`,
-      `Room: ${d.get('room') || 'Not sure yet'}`,
-      d.get('in') ? `Check in: ${d.get('in')}` : '',
-      d.get('out') ? `Check out: ${d.get('out')}` : '',
-      d.get('message') ? `\n${d.get('message')}` : '',
-    ].filter(Boolean).join('\n');
-    window.location.href = mail(d.get('room') ? `Booking request: ${d.get('room')}` : 'Enquiry from the website', body);
+    if (status === 'sending') return;
+    const form = e.currentTarget;
+    const d = new FormData(form);
+    const picked = d.get('room');
+
+    const data = new FormData();
+    data.append('access_key', WEB3FORMS_KEY);
+    data.append('subject', picked ? `Booking request: ${picked}` : 'Enquiry from the website');
+    data.append('from_name', 'The Uttrayan website');
+    data.append('name', d.get('name'));
+    data.append('email', d.get('email'));
+    data.append('Room', picked || 'Not sure yet');
+    if (d.get('in')) data.append('Check in', d.get('in'));
+    if (d.get('out')) data.append('Check out', d.get('out'));
+    if (d.get('message')) data.append('message', d.get('message'));
+    if (d.get('botcheck')) data.append('botcheck', d.get('botcheck'));
+
+    setStatus('sending');
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+      const result = await response.json();
+      if (!result.success) throw new Error(result.message);
+      form.reset();
+      setRoom('');
+      setStatus('sent');
+    } catch {
+      setStatus('error'); // the visitor's details stay in the form so they can try again
+    }
   };
 
   return (
@@ -109,13 +131,26 @@ export default function BookingRequest() {
               Message
               <textarea name="message" rows={5} placeholder="Message" className={`${field} resize-y`} />
             </label>
+            {/* Hidden from people; bots tick it and Web3Forms drops the message */}
+            <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             <div className="sm:col-span-2">
-              <button type="submit" className="fill-btn rounded-full bg-pine px-8 py-3.5 font-semibold text-white [--fill:var(--color-gold)] hover:text-night">
-                Submit
+              <button type="submit" disabled={status === 'sending'} className="disabled:opacity-60 fill-btn rounded-full bg-pine px-8 py-3.5 font-semibold text-white [--fill:var(--color-gold)] hover:text-night">
+                {status === 'sending' ? 'Sending...' : 'Submit'}
               </button>
               <p className="mt-3 text-sm leading-6 text-pine/55">
-                This opens your email app with your details filled in. Your stay is confirmed once the hotel replies.
+                Your stay is confirmed once the hotel replies.
               </p>
+              <div role="status">
+                {status === 'sent' && (
+                  <p className="mt-3 font-semibold leading-6 text-pine">Thank you! Your message has been sent. We will reply soon.</p>
+                )}
+                {status === 'error' && (
+                  <p className="mt-3 font-semibold leading-6 text-red-700">
+                    Sorry, your message could not be sent. Please try again, or call us on{' '}
+                    <a href={`tel:${contact.tel}`} className="underline">{contact.phone}</a>.
+                  </p>
+                )}
+              </div>
             </div>
           </form>
         </div>
